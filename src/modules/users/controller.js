@@ -92,7 +92,7 @@ export const signUp = async (req, res, next) => {
       return next(apiError.badRequest(validationResult.msg, 'signUp'));
     }
 
-    const { firstName, lastName, emailAddress, gender, mobilePhone, birthDate, password, confirmPassword, userType, institutionDetails } = req.body;
+    const {  emailAddress, mobilePhone, password, confirmPassword, userType, institutionDetails } = req.body;
 
     if (password !== confirmPassword) {
       return res.status(400).send({ message: 'Passwords do not match' });

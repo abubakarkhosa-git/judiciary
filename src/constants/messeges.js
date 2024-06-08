@@ -73,9 +73,22 @@ const Messages = {
   COMPANY_USER_EMAIL_VERIFICATION_FAILED: 'Email Verificaiton Failed Please contact your company owner or administrator.',
   EMAIL_VERIFICATION_FAILED: 'Account email verification failed',
   STIPE_CUSTOMER_UPDATE_SUCCESS: 'stripe customer update success',
-  COULD_NOT_UPDATE_CUSTOMER_DETAILS: 'could not update customer details'
+  COULD_NOT_UPDATE_CUSTOMER_DETAILS: 'could not update customer details',
 
   // *************JUDICIARY MESSAGES*******************
+ //SUCCESSS MESSAGE
+USER_REGISTERED_SUCCESSFULLY: "User registered successfully. Please verify the SMS OTP sent to your phone",
+PROFILE_COMPLETED:'Profile completed successfully',
+SMS_OTP_SENT_SUCCESSFULLY:"An SMS OTP has been sent successfully to your registered phone number",
+EMAIL_OTP_SENT_SUCCESSFULLY:"An Email OTP has been sent successfully to your registered email address",
+USER_VERIFIED: "User verified successfully.",
+SMS_OTP_VERIFIED_Email_OTP_SENT:"SMS OTP verified successfully. An email OTP has been sent to your registered email address.",
+//ERROR MESSAGE
+USER_NOT_FOUND:"Error: No user found with the provided information. Please check and try again.",
+PASSWORD_MISMATCH: "Oh dear! The new password and confirm password must match. Please try again.",
+INVALID_OTP: "Oops! The OTP you entered is invalid. Please double-check and try again.",
+EMAIL_VERIFICATION_FAILED: 'Account email verification failed',
+
 };
 
 export default Messages
