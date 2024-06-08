@@ -1,4 +1,5 @@
 const Messages = {
+  MOBILE_ALREADY_USE:"Mobile phone number already in use", //by hamza
   NOT_ALL_REQUIRED_FIELDS_MESSAGE: "Oops! It looks like you missed some required fields. Please fill them out.",
   EMAIL_INVALID: 'Email is Invalid!',
   SIGNIN_SUCCESSFULL: 'Signed in successfull',
@@ -73,6 +74,8 @@ const Messages = {
   EMAIL_VERIFICATION_FAILED: 'Account email verification failed',
   STIPE_CUSTOMER_UPDATE_SUCCESS: 'stripe customer update success',
   COULD_NOT_UPDATE_CUSTOMER_DETAILS: 'could not update customer details'
+
+  // *************JUDICIARY MESSAGES*******************
 };
 
 export default Messages

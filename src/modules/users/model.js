@@ -85,7 +85,6 @@
 //   }
 // });
 
-
 // userSchema.pre('findOneAndUpdate', async function () {
 //   try {
 
@@ -111,172 +110,115 @@
 // };
 
 // export const UserModel = mongoose.model('User', userSchema);
-
-const mongoose = require('mongoose');
+import mongoose from "mongoose";
 
 const addressSchema = new mongoose.Schema({
-  addressLine1: {
-    type: String,
-    required: true
-  },
+  addressLine1: { type: String, required: true },
   island: {
     type: String,
     required: true,
-    enum: ['Abaco', 'Acklins', 'Andros', 'Berry Islands','Cat Island'] // Replace with actual island options
+    enum: ["Abaco", "Acklins", "Andros", "Berry Islands", "Cat Island"],
   },
-  city: {
-    type: String,
-    required: true
-  },
-  postalCode: {
-    type: Number,
-    required: true
-  },
+  city: { type: String, required: true },
+  postalCode: { type: Number, required: true },
   country: {
     type: String,
     required: true,
-    enum: ['The Bahamas', 'Afghanistan', 'Armenia', 'Belize', 'Bangladesh'] },
+    enum: ["The Bahamas", "Afghanistan", "Armenia", "Belize", "Bangladesh"],
+  },
   addressType: {
     type: String,
     required: true,
-    enum: ['Mailing', 'Office', 'Billing']
-  }
+    enum: ["Mailing", "Office", "Billing"],
+  },
 });
 
 const personalIdInfoSchema = new mongoose.Schema({
   jobTitle: {
     type: String,
-    required: true
+    required: true,
   },
-  shortJobTitle: {
-    type: String,
-    required: true
-  },
-  businessPhone: {
-    type: Number,
-    required: true
-  },
-  nationality: {
-    type: String,
-    required: true
-  },
+  shortJobTitle: { type: String, required: true },
+  businessPhone: { type: Number, required: true },
+  nationality: { type: String, required: true },
   personalIdType: {
     type: String,
     required: true,
-    enum: ['Passport', 'Driver', 'National', 'Social Security'] // The four options for the dropdown
+    enum: ["Passport", "Driver", "National", "Social Security"],
   },
-  personalIdNumber: {
-    type: Number,
-    required: true
-  },
-  uploadIdDocs: {
-    type: String,
-    required: true
-  },
-  voterId: {
-    type: String,
-    required: true
-  }
+  personalIdNumber: { type: Number, required: true },
+  uploadIdDocs: { type: String, required: true },
+  voterId: { type: String, required: true },
 });
 
-
-// Password validation function
 const passwordValidator = (password) => {
-  // Regular expression to check for at least one uppercase letter, one lowercase letter, and one special character
   const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\W).*$/;
   return regex.test(password);
 };
 
-
 const documentSchema = new mongoose.Schema({
-  name: {
-    type: String,
-    required: true
-  },
-    format: {
-      type: String,
-      required: true
-    },
-    url: {
-      type: String,
-      required: true
-    }
+  name: { type: String, required: true },
+  format: { type: String, required: true },
+  url: { type: String, required: true },
 });
-  // Other fields specific to documents...
 
 const userSchema = new mongoose.Schema({
-  firstName: {
-    type: String,
-    required: true
-  },
-  lastName: {
-    type: String,
-    required: true
-  },
-  emailAddress: {
-    type: String,
-    required: true,
-    unique: true
-  },
+  firstName: { type: String, required: true },
+  lastName: { type: String, required: true },
+  emailAddress: { type: String, required: true, unique: true },
   gender: {
     type: String,
-    enum: ['Male', 'Female', 'Non-Binary', 'Other'],
-    required: true
+    enum: ["Male", "Female", "Non-Binary", "Other"],
+    required: true,
   },
-  mobilePhone: Number,
-  birthDate: String,
+  mobilePhone: { type: Number, required: true },
+  birthDate: { type: String, required: true },
   password: {
     type: String,
     required: true,
     validate: {
       validator: passwordValidator,
-      message: 'Password must contain at least one uppercase letter, one lowercase letter, and one special character.'
-    }
+      message:
+        "Password must contain at least one uppercase letter, one lowercase letter, and one special character.",
+    },
   },
-  // confirmPassword: {
-  //   type: String,
-  //   required: true
-  // },
-  emailAddressOTP: {
-    type: String,
-    required: true
-  },
-  smsOTP: {
-    type: String,
-    required: true
-  },
-  otpExpires: {
-    type: Date,
-    required: true
-  },
+  emailAddressOTP: { type: String },
+  smsOTP: { type: String },
+  otpExpires: { type: Date },
   userType: {
     type: String,
     required: true,
-    enum: ['Individual', 'Institution']
-   
+    enum: ["Individual", "Institution"],
   },
   personalIdInfo: personalIdInfoSchema,
-  addresses: [addressSchema],
-  documents: [documentSchema], // Array of document objects
-  
-  institution: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Institution',
-    default: null
-  }
-});
-// Institution Schema
-const institutionSchema = new mongoose.Schema({
-  ...userSchema.obj,
-  individuals: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User'
-  }] // Array of individual user references
+  addresses: {
+    type: [addressSchema],
+    validate: {
+      validator: function (v) {
+        const addressTypes = v.map((address) => address.addressType);
+        return new Set(addressTypes).size === addressTypes.length; // Check for duplicates
+      },
+      message: (props) =>
+        `Duplicate addressType values found: ${props.value.map((a) => a.addressType).join(", ")}`,
+    },
+  },
+  documents: [documentSchema],
+  institutionDetails: { type: mongoose.Schema.Types.Mixed, default: null },
+  institutionCode: { type: String }, // Add institution code
 });
 
-const User = mongoose.model('User', userSchema);
-const Institution = mongoose.model('Institution', institutionSchema);
+const institutionDetailSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+  institutionCode: { type: String, required: true, unique: true },
+  userType: {
+    type: String,
+    required: true,
+    enum: ["Institution"],
+  },
+});
 
-// const User = mongoose.model('User', userSchema);
-
-module.exports = {User,Institution};
+export const UserModel = mongoose.model("User", userSchema);
+export const InstitutionDetail = mongoose.model(
+  "InstitutionDetail",
+  institutionDetailSchema
+);

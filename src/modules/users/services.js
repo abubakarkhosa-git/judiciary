@@ -33,11 +33,18 @@ export const createUser = async (
   data,
   next
 ) => {
-  const existingUser = await getUserByConditions({ email: data.email })
+  const existingUser = await getUserByConditions({ emailAddress: data.emailAddress })
 
   if (existingUser) {
     throw next(apiError.badRequest(MESSEGES.USER_ALREADY_EXIST_MESSAGE, 'signup'))
   }
+  // const existingPhone = await getUserByConditions({ mobilePhone:data.mobilePhone });
+  // if (existingPhone) {
+  //   // return res.status(400).send({ message: 'Mobile phone number already in use' });
+  //   throw next(apiError.badRequest(MESSEGES.MOBILE_ALREADY_USE, 'signup'))
+
+  // }
+
   return await UserModel.create(data)
 }
 

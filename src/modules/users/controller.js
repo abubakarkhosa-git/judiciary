@@ -1,6 +1,7 @@
 import { nanoid } from 'nanoid'
 import mongoose from 'mongoose'
-import { UserModel } from './model.js'
+import { UserModel, InstitutionDetail } from './model.js'
+import bcrypt from 'bcrypt';
 import {
   validateSignUpInputs,
   validateSignInInputs,
@@ -20,7 +21,10 @@ import {
   validateDeleteCompanyUser,
   validateEmailVerificationResend,
   validateEmailResend,
-  validateStripeCustomerUpdate
+  validateStripeCustomerUpdate,
+  validateUserInputs,
+  validateEmailsend,
+  validateSMSsend
 } from './validation.js'
 
 
@@ -47,52 +51,263 @@ import { getSubscriptionByConditions, createSubscription } from './subscription/
 import { getRolesByConditions, updateRolesByconditions } from './roles-permissions/service.js'
 
 
-export const signUp = async (
-  req,
-  res,
-  next,
-) => {
+import nodemailer from 'nodemailer';
+import twilio from 'twilio';
+import { v4 as uuidv4 } from 'uuid';
+
+
+const twilioClient = twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
+const generateOtp = () => Math.floor(100000 + Math.random() * 900000);
+
+const sendOtpEmail = async (email, otp) => {
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: process.env.EMAIL_USER,
+      pass: process.env.EMAIL_PASS,
+    },
+  });
+
+  const mailOptions = {
+    from: process.env.EMAIL_USER,
+    to: email,
+    subject: 'Your OTP Code',
+    text: `Your OTP code is ${otp}`,
+  };
+
+  await transporter.sendMail(mailOptions);
+};
+// Send OTP via SMS
+const sendOtpSms = async (phone, otp) => {
+  await twilioClient.messages.create({
+    body: `Your OTP code is ${otp}`,
+    from: process.env.TWILIO_PHONE_NUMBER,
+    to: phone,
+  });
+};
+export const signUp = async (req, res, next) => {
   try {
+    const validationResult = validateUserInputs(req.body);
+    if (validationResult.error) {
+      return next(apiError.badRequest(validationResult.msg, 'signUp'));
+    }
 
-    const username = await generateUniqueUsername(req.body.fullName)
-    const validationResult = validateSignUpInputs(req.body)
+    const { firstName, lastName, emailAddress, gender, mobilePhone, birthDate, password, confirmPassword, userType, institutionDetails } = req.body;
 
-    if (validationResult?.error)
-      return next(apiError.badRequest(validationResult?.msg, 'signUp'))
+    if (password !== confirmPassword) {
+      return res.status(400).send({ message: 'Passwords do not match' });
+    }
 
-    const resetToken = nanoid(100);
-    const resetTokenExpiry = Date.now() + 5 * 60 * 1000; // 5 min expiry time
+    // Check if user or phone number already exists in parallel
+    const [existingUser, existingPhone] = await Promise.all([
+      getUserByConditions({ emailAddress }),
+      getUserByConditions({ mobilePhone })
+    ]);
 
-    const user = await createUser({ ...req.body, username, resetTokenExpiry, resetToken }, next)
+    // $or: [
+    //   { emailAddress: "example@example.com" },
+    //   { mobilePhone: "123-456-7890" }
+    // ]
 
-    if (!user) throw next(apiError.badRequest(MESSEGES.USER_CREATION_FAILED, 'signup'))
+    if (existingUser) {
+      return next(apiError.badRequest(MESSEGES.USER_ALREADY_EXIST_MESSAGE, 'signup'));
+    }
 
-    await sendVerificationEmail(user, resetToken, "accountVerification", next)
+    if (existingPhone) {
+      return next(apiError.badRequest(MESSEGES.MOBILE_ALREADY_USE, 'signup'));
+    }
 
-    // const company = await createCompany({
-    //   name: '',
-    // }, next)
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const smsOTP = generateOtp();
+    const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // OTP expires in 10 minutes
 
-    // await updateUser({ companyId: company._id, userId: user._id }, next)
+    const user = new UserModel({
+    ...req.body,
 
+      password: hashedPassword,
+      userType,
+      smsOTP,
+      otpExpires,
+      institutionDetails: userType === 'Institution' ? institutionDetails : null,
+      institutionCode: userType === 'Institution' ? uuidv4() : null
+    });
 
-    return res
-      .status(201)
-      .send({ isSuccess: true, message: MESSEGES.EMAIL_SENT, data: { email: req.body?.email } })
+    await user.save();
 
+    if (userType === 'Institution') {
+      const institutionDetail = new InstitutionDetail({
+        userId: user._id,
+        institutionCode: user.institutionCode,
+        userType
+      });
+      await institutionDetail.save();
+    }
+
+    await sendOtpSms(mobilePhone, smsOTP);
+
+    return res.status(201).send({ isSuccess: true, message: 'User registered successfully. Please verify SMS OTP.', data: user });
   } catch (error) {
-    console.log(error)
-    return next(apiError.internal(error, 'signup'))
+    console.error(error);
+    return next(apiError.internal(error, 'signup'));
   }
-}
+};
+// VErify SMS OTP
+export const verifySmsOtp = async (req, res, next) => {
+  try {
+    const { userId, smsOTP } = req.body;
+    
 
+    const user = await UserModel.findById(userId);
+
+   
+    if (!user) {
+      return res.status(400).send({ message: 'User not found' });
+    }
+
+    if (user.smsOTP !== smsOTP || user.otpExpires < Date.now()) {
+      return res.status(400).send({ message: 'Invalid or expired OTP' });
+    }
+
+    // OTP is correct, generate and send email OTP
+    const emailAddressOTP = generateOtp();
+    user.emailAddressOTP = emailAddressOTP;
+    user.otpExpires = new Date(Date.now() + 10 * 60 * 1000); // OTP expires in 10 minutes
+    await user.save();
+
+    await sendOtpEmail(user.emailAddress, emailAddressOTP);
+
+    return res.status(200).send({ isSuccess: true, message: 'SMS OTP verified. Email OTP sent.', data: user });
+  } catch (error) {
+    console.error(error);
+    return next(apiError.internal(error, 'verifySmsOtp'));
+  }
+};
+// Verify Email OTP
+export const verifyEmailOtp = async (req, res, next) => {
+  
+
+  try {
+    const { userId, emailAddressOTP } = req.body;
+
+    const user = await UserModel.findById(userId);
+    if (!user) {
+      return res.status(400).send({ message: 'User not found' });
+    }
+    if (user.emailAddressOTP !== emailAddressOTP || user.otpExpires < Date.now()) {
+      return res.status(400).send({ message: 'Invalid or expired OTP' });
+    }
+
+    // OTP is correct
+    user.emailAddressOTP = null;
+    user.smsOTP = null;
+    user.otpExpires = null;
+    await user.save();
+
+    return res.status(200).send({ isSuccess: true, message: 'User verified successfully.', data: user });
+  } catch (error) {
+    console.error(error);
+    return next(apiError.internal(error, 'verifyEmailOtp'));
+  }
+};
+
+export const SendEmail = async (req, res, next) => {
+  const { emailAddress } = req.body;
+
+  const validationResult = validateEmailsend(req.body);
+  if (validationResult.error) {
+    return next(apiError.badRequest(validationResult.msg, 'emailResend'));
+  }
+
+  try {
+    const user = await getUserByConditions({ emailAddress })
+    if (!user) {
+      return next(apiError.badRequest(MESSEGES.USER_DOES_NOT_EXIST, 'emailResend'));
+    }
+
+    const emailAddressOTP = generateOtp();
+    console.log(emailAddressOTP);
+    user.emailAddressOTP = emailAddressOTP;
+    user.otpExpires = new Date(Date.now() + 10 * 60 * 1000); 
+
+    await user.save();
+    await sendOtpEmail(emailAddress, emailAddressOTP);
+
+    res.status(200).send({ message: 'Email OTP sent successfully' });
+  } catch (error) {
+    console.error(error); 
+    return next(apiError.internal(error, 'emailResend'));
+  }
+};
+ // API to send SMS OTP
+ export const SendSms =  async (req, res) => {
+  const { mobilePhone } = req.body;
+  const validationResult = validateSMSsend(req.body);
+  if (validationResult.error) {
+    return next(apiError.badRequest(validationResult.msg, 'smsResend'));
+  }
+  try {
+    const user = await getUserByConditions({ mobilePhone })
+    if (!user) {
+      return next(apiError.badRequest(MESSEGES.USER_DOES_NOT_EXIST, 'smsResend'));
+    }
+
+
+    const smsOTP = generateOtp();
+    user.smsOTP = smsOTP;
+    user.otpExpires = new Date(Date.now() + 10 * 60 * 1000); // OTP expires in 10 minutes
+
+    await user.save();
+    await sendOtpSms(mobilePhone, smsOTP);
+
+    res.status(200).send({ message: 'SMS OTP sent successfully' });
+  } catch (error) {
+    res.status(500).send({ message: error.message });
+  }
+};
+// Complete Profile API
+export const CompleteProfile = async (req, res) => {
+  const { userId, personalIdInfo, addresses } = req.body;
+
+  try {
+    const user = await UserModel.findById(userId);
+
+    if (!user) {
+      return res.status(400).send({ message: 'User not found' });
+    }
+
+    // Check the SMS OTP is Expired or not
+
+    // if (user.smsOTP || user.otpExpires) {
+    //   return res.status(400).send({ message: 'OTP verification incomplete' });
+    // }
+
+    console.log(user.personalIdInfo);
+    user.personalIdInfo = personalIdInfo;
+    user.addresses = addresses;
+
+    // Check the Email OTP is Expired or not
+
+
+    // if (user.emailAddressOTP || user.otpExpires) {
+    //   return res.status(400).send({ message: 'OTP verification incomplete' });
+    // }
+
+    await user.save();
+
+    res.status(200).send({ message: 'Profile completed successfully.' });
+  } catch (error) {
+    res.status(500).send({ message: error.message });
+  }
+};
+
+// ********************************************************************************************************************************
 export const signIn = async (
   req,
   res,
   next,
 ) => {
   try {
-    let { password, username } = req.body
+    let { emailAddress, password } = req.body
 
     const validationResult = validateSignInInputs(req.body)
 
@@ -948,8 +1163,15 @@ export const stripeCustomerDetailsUpdate = async (req, res, next) => {
 
 
 export default {
-  signUp,
   signIn,
+  // Hamza
+  signUp,
+  SendEmail,
+  SendSms,
+  verifySmsOtp,
+  verifyEmailOtp,
+  CompleteProfile,
+  // 
   verifyEmail,
   forgotPassword,
   verifyResetToken,

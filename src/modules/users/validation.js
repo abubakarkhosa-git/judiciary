@@ -20,10 +20,112 @@ export const validateSignUpInputs = (data) => {
   }
 }
 
+// Validate UserSchema-------------------------------------
+export const validateUserInputs = (data) => {
+  // Joi Schema for Address
+const addressSchema = Joi.object({
+  addressLine1: Joi.string().required(),
+  island: Joi.string().valid('Abaco', 'Acklins', 'Andros', 'Berry Islands', 'Cat Island').required(),
+  city: Joi.string().required(),
+  postalCode: Joi.number().required(),
+  country: Joi.string().valid('The Bahamas', 'Afghanistan', 'Armenia', 'Belize', 'Bangladesh').required(),
+  addressType: Joi.string().valid('Mailing', 'Office', 'Billing').required()
+});
 
+// Joi Schema for Personal ID Info
+const personalIdInfoSchema = Joi.object({
+  jobTitle: Joi.string().required(),
+  shortJobTitle: Joi.string().required(),
+  businessPhone: Joi.number().required(),
+  nationality: Joi.string().required(),
+  personalIdType: Joi.string().valid('Passport', 'Driver', 'National', 'Social Security').required(),
+  personalIdNumber: Joi.number().required(),
+  uploadIdDocs: Joi.string().required(),
+  voterId: Joi.string().required()
+});
+
+// Joi Schema for Document
+const documentSchema = Joi.object({
+  name: Joi.string().required(),
+  format: Joi.string().required(),
+  url: Joi.string().required()
+});
+
+// Joi Schema for User
+const userSchema = Joi.object({
+  firstName: Joi.string().required(),
+  lastName: Joi.string().required(),
+  emailAddress: Joi.string().email().required(),
+  gender: Joi.string().valid('Male', 'Female', 'Non-Binary', 'Other').required(),
+  mobilePhone: Joi.number().required(),
+  birthDate: Joi.string().required(),
+  password: Joi.string().required().pattern(new RegExp('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\W).*$'))
+    .messages({
+      'string.pattern.base': 'Password must contain at least one uppercase letter, one lowercase letter, and one special character.'
+    }),
+  confirmPassword: Joi.string().required().valid(Joi.ref('password')).messages({ 'any.only': 'Passwords do not match' }),
+  emailAddressOTP: Joi.string().allow(null),
+  smsOTP: Joi.string().allow(null),
+  otpExpires: Joi.date().allow(null),
+  userType: Joi.string().valid('Individual', 'Institution').required(),
+  personalIdInfo: personalIdInfoSchema,
+  addresses: Joi.array().items(addressSchema).unique((a, b) => a.addressType === b.addressType)
+    .messages({
+      'array.unique': 'Duplicate addressType values found'
+    }),
+  documents: Joi.array().items(documentSchema),
+  institutionDetails: Joi.any().allow(null),
+  institutionCode: Joi.string().allow(null)
+});
+  const result = userSchema.validate(data);
+  return {
+    error: result?.error,
+    msg: result?.error?.details[0]?.message
+  };
+};
+
+export const validateInstitutionInputs = (data) => {
+  // Joi Schema for Institution Detail
+const institutionDetailSchema = Joi.object({
+  userId: Joi.string().required(), // You might want to validate ObjectId format here
+  institutionCode: Joi.string().required(),
+  userType: Joi.string().valid('Institution').required(),
+});
+
+
+
+  const result = institutionDetailSchema.validate(data);
+  return {
+    error: result?.error,
+    msg: result?.error?.details[0]?.message
+  };}
+  export const validateEmailsend = (data) => {
+    const Schema = Joi.object({
+      emailAddress: Joi.string().required(),
+    })
+  
+    const result = Schema.validate(data)
+    return {
+      error: result?.error,
+      msg: result?.error?.details[0]?.message,
+    }
+  }
+
+  export const validateSMSsend = (data) => {
+    const Schema = Joi.object({
+      mobilePhone: Joi.string().required(),
+    })
+  
+    const result = Schema.validate(data)
+    return {
+      error: result?.error,
+      msg: result?.error?.details[0]?.message,
+    }
+  }
+// ................................................................
 export const validateSignInInputs = (data) => {
   const Schema = Joi.object({
-    username: Joi.string().required(),
+    emailAddress: Joi.string().required(),
     password: Joi.string().min(8).max(30).required(),
   });
 

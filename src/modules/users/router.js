@@ -8,7 +8,12 @@ const router = Router()
 
 router
   .post('/reset-password/:token', controller.resetPassword)
-  .post('/signup', controller.signUp)
+  .post('/signup', controller.signUp) //1
+  .post('/verify-email-otp', controller.verifyEmailOtp)//2
+  .post('/verify-sms-otp', controller.verifySmsOtp)//3
+  .post('/send-email-otp', controller.SendEmail) //4
+  .post('/send-sms-otp', controller.SendSms) //5
+  .post('/complete-profile', controller.CompleteProfile) //6
   .post('/signin', controller.signIn)
   .post('/forgot-password', controller.forgotPassword)
   .post('/verify-reset-token/:token', controller.verifyResetToken)
@@ -29,7 +34,7 @@ router
   // .patch('/company-user-status', isAuthorized, controller.companyUserStatus)
   // .delete('/delete-company-user/:userId', isAuthorized, controller.deleteCompanyUser)
   // .post('/resend-verify-email-team', isAuthorized, controller.emailVerificationResendTeam)
-  // .post('/resend-email', controller.emailResend)
+// .post('/resend-email', controller.emailResend)
   // .post('/stripe-customer-details-update', isAuthorized, controller.stripeCustomerDetailsUpdate)
 
 
