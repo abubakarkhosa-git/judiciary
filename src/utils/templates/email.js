@@ -61,7 +61,7 @@ export const generateEmailVerificationTemplate = (token) => {
 </html>`;
 }
 
-export const generateForgotEmailTemplate = (token) => {
+export const generateForgotEmailTemplate = (resetToken) => {
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -93,7 +93,7 @@ export const generateForgotEmailTemplate = (token) => {
                                             <tbody>
                                                 <tr>
                                                     <td align="center">
-                                                        <a href="${config.frontEndUrl}auth/reset-password?token=${token}" style="background-color:#07131C;color:#fff;text-decoration:none !important;display:inline-block;font-size:inherit;font-weight:500;line-height:1.5;white-space:nowrap;vertical-align:middle;border-radius:.5em;padding:.75em 1.5em;" target="_blank">Reset your password</a>
+                                                        <a href="${config.frontEndUrl}auth/reset-password?token=${resetToken}" style="background-color:#07131C;color:#fff;text-decoration:none !important;display:inline-block;font-size:inherit;font-weight:500;line-height:1.5;white-space:nowrap;vertical-align:middle;border-radius:.5em;padding:.75em 1.5em;" target="_blank">Reset your password</a>
                                                     </td>
                                                 </tr>
                                             </tbody>

@@ -11,11 +11,17 @@ router
   .post('/signup', controller.signUp) //1
   .post('/verify-email-otp', controller.verifyEmailOtp)//2
   .post('/verify-sms-otp', controller.verifySmsOtp)//3
-  .post('/send-email-otp', controller.SendEmail) //4
-  .post('/send-sms-otp', controller.SendSms) //5
+  .post('/resend-email-otp', controller.reSendEmail) //4
+  .post('/resend-sms-otp', controller.reSendSms) //5
   .post('/complete-profile', controller.CompleteProfile) //6
+  .get('/verify-email/:token',controller.verifyEmailToken)//7
+  .post('/resend-email-verification', controller.resendEmailVerification)//8
+
+  .post('/forgot-password', controller.forgotPassword)//9
+  .post('/reset-password', controller.resetPassword)//10
+
   .post('/signin', controller.signIn)
-  .post('/forgot-password', controller.forgotPassword)
+  // .post('/forgot-password', controller.forgotPassword)
   .post('/verify-reset-token/:token', controller.verifyResetToken)
   .post('/verify-email/:token', controller.verifyEmail)
   .post('/verify-token', isAuthorized, controller.verifyToken)
