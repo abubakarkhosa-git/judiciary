@@ -410,52 +410,7 @@ export const resendEmailVerification = async (req, res, next) => {
     return next(error);
   }
 };
-//   try {
-//     const validationResult = validateCompleteProfile(req.body);
-//     if (validationResult.error) {
-//       return res.status(400).send({ message: validationResult.msg });
-//     }
-
-//     const { userId, personalIdInfo, addresses } = req.body;
-
-//     const user = await UserModel.findById(userId);
-//     if (!user) {
-//       return res.status(400).send({ message: "User not found" });
-//     }
-
-//     // Group addresses by type
-//     const addressMap = {};
-//     addresses.forEach((address) => {
-//       if (!addressMap[address.addressType]) {
-//         addressMap[address.addressType] = address;
-//       } else {
-//         // Merge addresses if the same type already exists
-//         addressMap[address.addressType] = {
-//           ...addressMap[address.addressType],
-//           ...address,
-//         };
-//       }
-//     });
-
-//     // Convert the map to an array of addresses
-//     const mergedAddresses = Object.values(addressMap);
-
-//     // Update user data
-//     user.personalIdInfo = personalIdInfo;
-//     user.addresses = mergedAddresses;
-
-//     await user.save();
-
-//     res.status(200).send({ message: "Profile completed successfully." });
-//   } catch (error) {
-//     res.status(500).send({ message: error.message });
-//   }
-// };
-
 // ********************************************************************************************************************************
-
-// For
-
 // Forgot password
 export const forgotPassword = async (req, res,next) => {
   try {
@@ -605,6 +560,7 @@ export const signIn = async (req, res, next) => {
     return next(apiError.internal(error, "signup"));
   }
 };
+
 // *****************************************************END TASK HERE**************************************************************************
 
 export const resendEmailVerify = async (req, res, next) => {
