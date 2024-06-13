@@ -164,7 +164,7 @@ const documentSchema = new mongoose.Schema({
 
 const userSchema = new mongoose.Schema({
   firstName: { type: String, required: true },
-  lastName: { type: String, required: true },
+  lastName: { type: String },
   emailAddress: { type: String, required: true, unique: true },
   gender: {
     type: String,
@@ -190,18 +190,15 @@ const userSchema = new mongoose.Schema({
     required: true,
     enum: ["Individual", "Institution"],
   },
+  // ***********************************************
+  emailVerificationToken: { type: String },
+  emailVerified: { type: Boolean, default: false },
+  accountStatus: { type: String, enum: ['PendingVerification', 'PendingAdminReview', 'Active', 'Suspended'], default: 'PendingVerification' },
+  resetPasswordToken: { type: String },
+  resetPasswordExpires: { type: Date },
+  // ***********************************************
   personalIdInfo: personalIdInfoSchema,
-  addresses: {
-    type: [addressSchema],
-    validate: {
-      validator: function (v) {
-        const addressTypes = v.map((address) => address.addressType);
-        return new Set(addressTypes).size === addressTypes.length; // Check for duplicates
-      },
-      message: (props) =>
-        `Duplicate addressType values found: ${props.value.map((a) => a.addressType).join(", ")}`,
-    },
-  },
+  addresses: [addressSchema],
   documents: [documentSchema],
   institutionDetails: { type: mongoose.Schema.Types.Mixed, default: null },
   institutionCode: { type: String }, // Add institution code

@@ -80,15 +80,26 @@ const Messages = {
 USER_REGISTERED_SUCCESSFULLY: "User registered successfully. Please verify the SMS OTP sent to your phone",
 PROFILE_COMPLETED:'Profile completed successfully',
 SMS_OTP_SENT_SUCCESSFULLY:"An SMS OTP has been sent successfully to your registered phone number",
-EMAIL_OTP_SENT_SUCCESSFULLY:"An Email OTP has been sent successfully to your registered email address",
+EMAIL_OTP_SENT_SUCCESSFULLY:"SMS OTP verified.An Email OTP has been sent successfully to your registered email address",
+RESEND_EMAIL:"An Email OTP has been sent successfully to your registered email address",
+RESEND_SMS:"An SMS OTP has been resent successfully to your registered phone number",
 USER_VERIFIED: "User verified successfully.",
 SMS_OTP_VERIFIED_Email_OTP_SENT:"SMS OTP verified successfully. An email OTP has been sent to your registered email address.",
+EMAIL_VARIFIED:'Email verified successfully.Now Complete Your Profile',
+EMAIL_ALREADY_VERIFIED:'Email already verified',
+PASSWOED_RESET:'Password reset email sent successfully',
+PASSWORD_FORGOT:"Password Reset successfully",
+
 //ERROR MESSAGE
+VALID_ADDRESS:"Please Send Valid Number of Address's",
 USER_NOT_FOUND:"Error: No user found with the provided information. Please check and try again.",
 PASSWORD_MISMATCH: "Oh dear! The new password and confirm password must match. Please try again.",
-INVALID_OTP: "Oops! The OTP you entered is invalid. Please double-check and try again.",
+INVALID_OTP: "Oops! The OTP you entered is invalid or expired. Please double-check and try again.",
 EMAIL_VERIFICATION_FAILED: 'Account email verification failed',
-
+EMAIL_INVALID: 'Email is Invalid!',
+USERID_INVALID:"Invalid user ID forma",
+USER_ALREADY_VERIFIED:"Your SMS is already Varified",
+DUPLICATE_ADDRESS_TYPE:"Duplicate Address's is not Allowed"
 };
 
 export default Messages
