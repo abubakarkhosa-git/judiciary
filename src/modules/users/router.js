@@ -7,7 +7,7 @@ import { isAuthorized } from '../../middleware/index.js'
 const router = Router()
 
 router
-  .post('/reset-password/:token', controller.resetPassword)
+  // .post('/reset-password/:token', controller.resetPassword)
   .post('/signup', controller.signUp) //1
   .post('/verify-email-otp', controller.verifyEmailOtp)//2
   .post('/verify-sms-otp', controller.verifySmsOtp)//3
@@ -16,14 +16,14 @@ router
   .post('/complete-profile', controller.CompleteProfile) //6
   .get('/verify-email/:token',controller.verifyEmailToken)//7
   .post('/resend-email-verification', controller.resendEmailVerification)//8
-
   .post('/forgot-password', controller.forgotPassword)//9
   .post('/reset-password', controller.resetPassword)//10
-
   .post('/signin', controller.signIn)
+
+  
   // .post('/forgot-password', controller.forgotPassword)
   .post('/verify-reset-token/:token', controller.verifyResetToken)
-  .post('/verify-email/:token', controller.verifyEmail)
+  // .post('/verify-email/:token', controller.verifyEmail)
   .post('/verify-token', isAuthorized, controller.verifyToken)
   .post('/change-password', isAuthorized, controller.changePassword)
    .post('/refresh-token', controller.verifyRefreshToken)
