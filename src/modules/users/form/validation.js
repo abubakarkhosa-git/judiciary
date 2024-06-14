@@ -1,7 +1,7 @@
 import Joi from 'joi';
 
 
-const executorNoticeSchema = Joi.object({
+export const executorNoticeSchema = Joi.object({
   nameOfExecutor: Joi.object({
     firstName: Joi.string().required(),
     lastName: Joi.string().required(),
@@ -19,12 +19,12 @@ const executorNoticeSchema = Joi.object({
 
 
 
-const commonSchema = Joi.object({
+export const commonSchema = Joi.object({
   formType: Joi.string().required(),
   probateRegistry: Joi.string().required(),
 });
 
-const petitionSchema = commonSchema.keys({
+export const petitionSchema = commonSchema.keys({
   Type: Joi.string().valid('Petition').required(),
   firstName: Joi.string().required(),
   lastName: Joi.string().required(),
@@ -38,7 +38,7 @@ const petitionSchema = commonSchema.keys({
   natureOfGrant: Joi.number().valid(0, 1, 2, 3).required(),
 });
 
-const oathOfExecutorSchema = Joi.object({
+export const oathOfExecutorSchema = Joi.object({
   Type: Joi.string().valid('OathOfExecutor').required(),
   noOfApplicant: Joi.number().max(4).required(),
   applicants: Joi.array().items(Joi.object({
@@ -85,7 +85,7 @@ const oathOfExecutorSchema = Joi.object({
     }),
   })).required(),
 });
-const executorRenouncedSchema = Joi.object({
+export const executorRenouncedSchema = Joi.object({
   Type: Joi.string().valid('ExecutorRenounced').required(),
   executorRenounced: Joi.object({
     optionType: Joi.boolean(),
@@ -100,7 +100,7 @@ const executorRenouncedSchema = Joi.object({
   }).required(),
 });
 
-const affidavitOfAttestingSchema = Joi.object({
+export const affidavitOfAttestingSchema = Joi.object({
   Type: Joi.string().valid('AffidavitOfAttesting').required(),
   affidavitOfAttesting: Joi.object({
     nameOfWitness: Joi.object({
@@ -125,7 +125,7 @@ const affidavitOfAttestingSchema = Joi.object({
 });
 
 
-const validationForm = (data) => {
+export const validationForm = (data) => {
   let schema;
   if (data.Type === 'Petition') {
     schema = petitionSchema;
@@ -142,6 +142,5 @@ const validationForm = (data) => {
   return schema.validate(data);
 };
 
-export default validationForm;
 
 
