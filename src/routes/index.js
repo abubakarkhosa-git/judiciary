@@ -1,7 +1,10 @@
 import express from 'express'
-import users from '../modules/users/router.js'
 import roles from '../modules/users/roles-permissions/router.js'
+<<<<<<< HEAD
 import form from "../modules/users/form/router.js"
+=======
+import users from '../modules/users/router.js'
+>>>>>>> khosa-dev
 
 export default (app) => {
     const apiV1Router = express.Router()
