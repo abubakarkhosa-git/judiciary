@@ -1,82 +1,11 @@
-const Form = require('./model');
-const multer = require('multer');
-const path=require('path')
-const fs=require('fs')
-const validationForm=require('./validation')
 
-
-// const uploadFolder = path.resolve(__dirname, '../uploads');
-
-// const ensureDirExists = (dir) => {
-//     if (!fs.existsSync(dir)) {
-//         fs.mkdirSync(dir, { recursive: true });
-//     }
-// };
-
-// ensureDirExists(uploadFolder);
-// ensureDirExists(path.join(uploadFolder, 'images'));
-// ensureDirExists(path.join(uploadFolder, 'documents'));
-
-// const storage = multer.diskStorage({
-//     destination: (req, file, cb) => {
-//         let uploadPath = uploadFolder;
-//         if (file.mimetype === 'image/jpeg') {
-//             uploadPath = path.join(uploadFolder, 'images');
-//         } else if (file.mimetype === 'application/pdf') {
-//             uploadPath = path.join(uploadFolder, 'documents');
-//         }
-//         console.log('Uploading to:', uploadPath);
-//         cb(null, uploadPath);
-//     },
-//     filename: (req, file, cb) => {
-//         cb(null, Date.now() + '-' + file.originalname);
-//     }
-// });
-
-// const upload = multer({ storage });
-
-
-// exports.addForm = async (req, res, next) => {
-    
-//       // upload.single('uploadDoc')(req, res, async (err) => {
-//       //   if (err instanceof multer.MulterError) {
-//       //     return res.status(400).json({ error: err.message });
-//       //   } else if (err) {
-//       //     return res.status(500).json({ error: err.message });
-//       //   }
-  
-//       //   if (!req.file) {
-//       //     return res.status(400).json({ error: 'No file uploaded' });
-//       //   }
-  
-     
-//       //   const filePath = `/uploads/${req.file.filename}`;
-  
-      
-//       //   req.body.uploadDoc = filePath;
-//       try {
-//         const { error } = validationForm(req.body);
-//       if (error) {
-//         return res.status(400).json({ error: error.details[0].message });
-//       }
-//         const form = new Form(req.body);
-  
-//         const savedForm = await form.save();
-  
-       
-//         res.status(201).json(savedForm);
-      
-//     } catch (error) {
-      
-//       res.status(400).json({ error: error.message });
-//     }
-//   };
+import Form from "./model"
+import validationForm from "./validation"
 
 
 
-
-
-exports.addForm = async (req, res, next) => {
+export const addForm = async (req, res, next) => {
+  return res.send("Success")
   try {
     const { error } = validationForm(req.body);
     if (error) {
@@ -92,14 +21,7 @@ exports.addForm = async (req, res, next) => {
   }
 }
 
-
-
-
-
-
-
-
-exports.viewForm = async (req, res, next) => {
+export const viewForm = async (req, res, next) => {
   try {
     const form = await Form.findById(req.params.id);
     if (!form) {
@@ -111,7 +33,7 @@ exports.viewForm = async (req, res, next) => {
   }
 };
 
-exports.requestFormsCount = async (req, res, next) => {
+export const requestFormsCount = async (req, res, next) => {
   try {
     const formsCount = await Form.countDocuments({ isDisable: false }); // Count documents where isDisable is false
     res.status(200).json({ count: formsCount });
@@ -120,7 +42,7 @@ exports.requestFormsCount = async (req, res, next) => {
   }
 };
 
-exports.updateForm = async (req, res, next) => {
+export const updateForm = async (req, res, next) => {
   try {
     const formId = req.params.id;
     const { error } = validationForm(req.body);
@@ -140,55 +62,11 @@ exports.updateForm = async (req, res, next) => {
 };
 
 
-// exports.updateForm = async (req, res, next) => {
-//     const { id } = req.params;
-//     try {
-       
-//         const form = await Form.findById(id);
 
-//         if (!form) {
-//             return res.status(404).json({ error: 'Form not found' });
-//         }
-//         const { error } = validationForm(req.body);
-//         if (error) {
-//           return res.status(400).json({ error: error.details[0].message });
-//         }
-//         Object.assign(form, req.body);
-//         form.formType = req.body.formType;
-//         form.probateRegistry = req.body.probateRegistry;
-//         form.firstName = req.body.firstName;
-//         form.lastName = req.body.lastName;
-//         form.deceasedGender = req.body.deceasedGender;
-//         form.deceasedAddress = req.body.deceasedAddress;
-//         form.natureOfGrant = req.body.natureOfGrant;
-//         form.noOfApplicant = req.body.noOfApplicant;
-//         form.applicants = req.body.applicants;
-//         form.executorRenounced = req.body.executorRenounced;
-//         form.stateOfValue = req.body.stateOfValue;
-//         form.affidavitOfAttesting = req.body.affidavitOfAttesting;
-//         form.uploadDoc = req.body.uploadDoc;
-
-//         const updatedForm = await form.save();
-
-   
-//         res.status(200).json(updatedForm);
-//     } catch (error) {
-   
-//         res.status(400).json({ error: error.message });
-//     }
-// };
-
-exports.deleteForm = async (req, res, next) => {
+export const deleteForm = async (req, res, next) => {
     const { id } = req.params;
     try {
     
-        // const deletedForm = await Form.findByIdAndDelete(id);
-
-  
-        // if (!deletedForm) {
-        //     return res.status(404).json({ error: 'Form not found' });
-        // }
-
         const form =await Form.findById(id)
         if (!form) {
               return res.status(404).json({ error: 'Form not found' });
@@ -203,3 +81,11 @@ exports.deleteForm = async (req, res, next) => {
         res.status(400).json({ error: error.message });
     }
 };
+export default {
+  addForm,
+  viewForm,
+  requestFormsCount,
+  updateForm,
+  deleteForm
+
+}
