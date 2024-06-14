@@ -1,6 +1,6 @@
 
-import Form from "./model"
-import validationForm from "./validation"
+import Form from "./model";
+import validationForm from "./validation";
 
 
 

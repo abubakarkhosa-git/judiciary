@@ -1,4 +1,4 @@
-import Joi from 'joi' ;
+import Joi from 'joi';
 
 
 const executorNoticeSchema = Joi.object({
@@ -142,6 +142,6 @@ const validationForm = (data) => {
   return schema.validate(data);
 };
 
-module.exports = validationForm;
+export default validationForm;
 
 

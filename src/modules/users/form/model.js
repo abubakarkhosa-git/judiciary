@@ -159,4 +159,4 @@ isDisable: {
 
 const Form = mongoose.model('Form', formSchema);
 
-module.exports = Form;
+export default Form;
