@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 
 const addressSchema = new mongoose.Schema({
@@ -159,4 +159,4 @@ isDisable: {
 
 const Form = mongoose.model('Form', formSchema);
 
-module.exports = Form;
+export default Form;

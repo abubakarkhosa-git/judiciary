@@ -1,11 +1,10 @@
 
-import Form from "./model"
-import validationForm from "./validation"
+import Form from "./model.js";
+import { validationForm } from "./validation.js";
 
 
 
 export const addForm = async (req, res, next) => {
-  return res.send("Success")
   try {
     const { error } = validationForm(req.body);
     if (error) {
