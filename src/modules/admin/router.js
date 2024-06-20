@@ -1,14 +1,3 @@
-// import express from 'express';
-
-// import isAuthorized from '../middleware/auth';
-// import isAdmin from '../middleware/isAdmin';
-
-
-
-
-
-
-
 
 import { Router } from 'express'
 import controller from './controller.js'

@@ -11,20 +11,18 @@ export const addFeedback = async (req, res, next) => {
       if (!form) {
       return next(apiError.notFound(MESSEGES.FORM_NOT_FOUND, "Add-FeedBack"));
 
-        // return res.status(404).json({ error: 'Form not found' });
       }
   
       if (!form[section]) {
       return next(apiError.notFound(MESSEGES.INVALID_FORM_SECTION, "Add-FeedBack"));
 
-        // return res.status(400).json({ error: 'Invalid form section' });
+      
       }
   
       if (req.user.role !== 'Admin') {
         
       return next(apiError.forbidden(MESSEGES.ACCESS_DENIED, "Add-FeedBack"));
 
-        // return res.status(403).json({ error: 'Access denied' });
       }
   
       // Clear any existing feedback
@@ -39,48 +37,42 @@ export const addFeedback = async (req, res, next) => {
         isSuccess: true,
         message: MESSEGES.FEEDBACK_ADDED,
       });
-      // res.status(200).json(form);
+    
     } catch (error) {
       console.error(error);
       return next(apiError.internal(error, 'Add-FeedBack'));
     }
   };
-  
-  
-  
-  
   export const getFormRequests = async (req, res, next) => {
     try {
-      // Fetch all forms regardless of their adminStatus
+      // Fetch all forms
       const forms = await Form.find({}).lean();
   if(!forms){
     return next(apiError.notFound(MESSEGES.FORM_NOT_FOUND, "getFormRequests"));
    }
       // Prepare the response by mapping over the fetched forms
       const response = forms.map(form => ({
-        // formNo: form._id.toString(),  // Using the form's _id as the form number
+     
         formNo: generateFormNumber(form),
-        formTitle: form.probateRegistry,  // Using probateRegistry as the form title
+        formTitle: form.probateRegistry,  
         formType: form.formType,
         createdAt: form.createdAt,
-        commencementDate: form.commencementDate || new Date(Date.now()),  // Use form.commencementDate if it exists, otherwise use current date
+        commencementDate: form.commencementDate || new Date(Date.now()), 
         formStatus: form.formStatus,
-        formAction: 'Review'  // Assuming formAction is 'Review' for all forms
+        formAction: 'Review'  
       }));
   
-      // Send the response
+      
       return res.status(200).send({
         isSuccess: true,
         data:response
       });
-      // res.status(200).json(response);
+
     }  catch (error) {
       console.error(error);
       return next(apiError.internal(error, 'getFormRequest'));
     }
-  };
-  
-  
+  }; 
   export const updateFormStatus = async (req, res, next) => {
     // return res.send("Test Successfully Completed!")
     try {
@@ -112,7 +104,6 @@ export const addFeedback = async (req, res, next) => {
       return next(apiError.internal(error, 'Add-FeedBack'));
     }
   };
-  
   export const getTotalFormsReceived = async (req, res, next) => {
   
     try {
@@ -147,18 +138,12 @@ export const addFeedback = async (req, res, next) => {
       return next(apiError.internal(error, 'getFormsPendingPercentage'));
     }
   };
-  
-  
-  
 export default {
-  
     getFormRequests,
     getTotalFormsReceived,
     updateFormStatus,
     addFeedback,
     getFormsApprovedPercentage,
     getFormsPendingPercentage
-
-  
   }
   

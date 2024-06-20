@@ -12,7 +12,6 @@ router
 .get('/approvedForms',isAuthorized, controller.getApprovedForms)
 .get('/rejectedForms',isAuthorized, controller.getRejectedForms)
 
-
 export default router
 
 

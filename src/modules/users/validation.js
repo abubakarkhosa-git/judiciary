@@ -198,7 +198,7 @@ const userSchema = Joi.object({
 export const validateInstitutionInputs = (data) => {
   // Joi Schema for Institution Detail
 const institutionDetailSchema = Joi.object({
-  userId: Joi.string().required(), // You might want to validate ObjectId format here
+  userId: Joi.string().required(), 
   institutionCode: Joi.string().required(),
   userType: Joi.string().valid('Institution').required(),
 });

@@ -85,7 +85,7 @@ RESEND_EMAIL:"An Email OTP has been sent successfully to your registered email a
 RESEND_SMS:"An SMS OTP has been resent successfully to your registered phone number",
 USER_VERIFIED: "User verified successfully.",
 SMS_OTP_VERIFIED_Email_OTP_SENT:"SMS OTP verified successfully. An email OTP has been sent to your registered email address.",
-EMAIL_VARIFIED:'Email verified successfully.Now Complete Your Profile',
+EMAIL_VARIFIED:'Email verified successfully.Now You can Signin',
 EMAIL_ALREADY_VERIFIED:'Email already verified',
 PASSWOED_RESET:'Password reset email sent successfully',
 PASSWORD_FORGOT:"Password Reset successfully",

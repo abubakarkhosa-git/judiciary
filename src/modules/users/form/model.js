@@ -39,11 +39,7 @@ const feedbackSchema = new mongoose.Schema({
 
 // Define main form schema
 const formSchema = new mongoose.Schema({
-  user: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User', // Assuming 'User' is your user model
-    required: true,
-  },
+ 
   formType: String,
   probateRegistry: String,
 
@@ -143,7 +139,12 @@ const formSchema = new mongoose.Schema({
   createdAt:{
     type: Date,
        default: Date.now
-  }
+  },
+  user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User', // Assuming 'User' is your user model
+    required: true,
+  },
 });
 
 const Form = mongoose.model('Form', formSchema);
