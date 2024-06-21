@@ -2,50 +2,50 @@ import mongoose from 'mongoose';
 
 // Define sub-schema for Address
 const addressSchema = new mongoose.Schema({
-  addressLine1: String,
-  island: String,
-  city: String,
-  country: String,
+  addressLine1: { type: String },
+  island: { type: String },
+  city: { type: String },
+  country: { type: String },
 });
 
 // Define sub-schema for Executor Notice
 const executorNoticeSchema = new mongoose.Schema({
   nameOfExecutor: {
-    firstName: String,
-    lastName: String,
+    firstName: { type: String },
+    lastName: { type: String },
   },
   noticeDate: Date,
   executorDied: {
     type: Boolean,
     default: false,
   },
+  noOfExecutorDied:{
+    type: Number,
+    max: 4,
+  },
   detailsOfExecutorDied: [{
     nameOfExecutor: {
-      firstName: String,
-      lastName: String,
+      firstName: { type: String },
+      lastName: { type: String },
     }
   }]
 });
 
 // Define sub-schema for Feedback
 const feedbackSchema = new mongoose.Schema({
-  title: String,
-  description: String,
-  createdAt: {
-    type: Date,
-    default: Date.now,
-  },
+  title: { type: String },
+  description: { type: String },
 });
 
 // Define main form schema
 const formSchema = new mongoose.Schema({
  
-  formType: String,
-  probateRegistry: String,
+  formType: { type: String },
+  probateRegistry: { type: String },
 
   petition: {
-    firstName: String,
-    lastName: String,
+    firstName: { type: String },
+    lastName: { type: String },
     deceasedGender: {
       type: String,
       enum: ['Male', 'Female'],
@@ -55,7 +55,7 @@ const formSchema = new mongoose.Schema({
       type: Number,
       enum: [0, 1, 2, 3],
     },
-    feedback: [feedbackSchema],
+    feedback: feedbackSchema,
   },
 
   oathOfExecutor: {
@@ -64,24 +64,24 @@ const formSchema = new mongoose.Schema({
       max: 4,
     },
     applicants: [{
-      firstName: String,
-      lastName: String,
+      firstName: { type: String },
+      lastName: { type: String },
       address: addressSchema,
-      occupation: String,
+      occupation: { type: String },
       codicil: Boolean,
       deathOfDeceased: Date,
       placeOfDeath: addressSchema,
       deceasedDomicile: {
-        city: String,
-        country: String,
+        city: { type: String },
+        country: { type: String },
       },
       deceasedProperty: {
         type: Boolean,
-        descriptionOfProperty: String,
+        descriptionOfProperty: { type: String },
       },
       chooseOption: {
         type: Number,
-        enum: [0, 1, 2, 3, 4],
+        enum: [ 1, 2, 3, 4,5],
       },
       noticeToExecutor: {
         type: Boolean,
@@ -92,27 +92,27 @@ const formSchema = new mongoose.Schema({
       }
     }],
     executorRenounced: {
-      type: Boolean,
+      isExecutorRenounced: Boolean,
       numberOfexecutorRenounced: { type: Number },
       executorNames: [{
-        firstName: String,
-        lastName: String,
+        firstName: { type: String },
+        lastName: { type: String },
       }],
     },
     valueOfPersonalDetail: {
-      written: String,
+      written: { type: String },
       numerical: Number,
     },
-    feedback: [feedbackSchema],
+    feedback: feedbackSchema,
   },
 
   affidavitOfAttesting: {
     nameOfWitness: {
-      firstName: String,
-      lastName: String,
+      firstName: { type: String },
+      lastName: { type: String },
     },
     address: addressSchema,
-    occupation: String,
+    occupation: { type: String },
     affiantGender: {
       type: String,
       enum: ['Male', 'Female'],
@@ -120,16 +120,20 @@ const formSchema = new mongoose.Schema({
     documentAffiantWitness: String,
     dateOfWill: Date,
     OtherNameOfWitness: {
-      firstName: String,
-      lastName: String,
+      firstName: { type: String },
+      lastName: { type: String },
     },
-    feedback: [feedbackSchema],
+    feedback: feedbackSchema,
   },
 
   uploadDoc: {
   
     uploadDoc:{type:String},
-    feedback: [feedbackSchema],
+    feedback: feedbackSchema,
+  },
+  isDisable: {
+    type: Boolean,
+    default: false
   },
   formStatus: {
     type: String,

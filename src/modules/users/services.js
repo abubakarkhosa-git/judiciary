@@ -6,7 +6,7 @@ import { config } from '../../config/index.js'
 import nodemailer from 'nodemailer';
 import { generateEmailVerificationTemplate, generateForgotEmailTemplate } from '../../utils/templates/email.js';
 
-
+export const generateOtp = () => Math.floor(1000 + Math.random() * 9000);
 export const sendOtpEmail = async (email, otp) => {
   const transporter = nodemailer.createTransport({
     service: "gmail",
@@ -84,19 +84,6 @@ export const sendForgotPassEmail = async (email, resetToken) => {
 
   return transporter.sendMail(mailOptions);
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
 export const getUserByConditions = async (condition, removeFields = '') => {
   return await UserModel.findOne({ ...condition }).select(removeFields); // .populate(populateBy)
 }

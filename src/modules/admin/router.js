@@ -6,15 +6,18 @@ import isAdmin from "../../middleware/isAdmin.js"
 import isAuthorized from '../../middleware/auth.js'
 const router = Router()
 
+router.use(isAuthorized)
+router.use(isAdmin)
+
+
 router
 
-.post('/forms/feedback', isAuthorized,isAdmin,controller.addFeedback)
-.get('/forms/request', isAuthorized, isAdmin, controller.getFormRequests)
-.post('/forms/status', isAuthorized, isAdmin, controller.updateFormStatus)
-// New
-.get('/forms/totalFormsReceived', isAuthorized, isAdmin,   controller.getTotalFormsReceived)
-.get('/forms/formsApprovedPercentage', controller.getFormsApprovedPercentage)
-.get('/forms/formsPendingPercentage', isAuthorized , isAdmin, controller.getFormsPendingPercentage)
+.post('/forms/feedback',controller.addFeedback)
+.get('/forms/request', controller.getFormRequests)
+.post('/forms/status', controller.updateFormStatus)
+.get('/forms/dashboard', controller.adminDashboard)
+
+
 
 
 export default router;

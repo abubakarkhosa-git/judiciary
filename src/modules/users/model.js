@@ -138,7 +138,7 @@ const personalIdInfoSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  shortJobTitle: { type: String, required: true },
+  shortJobTitle: { type: String },
   businessPhone: { type: Number, required: true },
   nationality: { type: String, required: true },
   personalIdType: {
@@ -193,8 +193,10 @@ const userSchema = new mongoose.Schema({
   },
   // ***********************************************
   emailVerificationToken: { type: String },
+  emailVerificationTokenExpiry:{type:String},
+  
   emailVerified: { type: Boolean, default: false },
-  accountStatus: { type: String, enum: ['PendingVerification', 'PendingAdminReview', 'Active', 'Suspended'], default: 'PendingVerification' },
+  accountStatus: { type: String, enum: ['PendingVerification', 'Active', 'Suspended'], default: 'PendingVerification' },
   resetPasswordToken: { type: String },
   resetPasswordExpires: { type: Date },
   // ***********************************************

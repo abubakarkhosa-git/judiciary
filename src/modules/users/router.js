@@ -11,8 +11,8 @@ router
   .post('/signup', controller.signUp) //1
   .post('/verify-email-otp', controller.verifyEmailOtp)//2
   .post('/verify-sms-otp', controller.verifySmsOtp)//3
-  .post('/resend-email-otp', controller.reSendEmail) //4
-  .post('/resend-sms-otp', controller.reSendSms) //5
+  .post('/resend-email-otp', controller.reSendEmailOTP) //4
+  .post('/resend-sms-otp', controller.reSendSmsOTP) //5
   .post('/complete-profile', controller.CompleteProfile) //6
   .get('/verify-email/:token',controller.verifyEmailToken)//7
   .post('/resend-email-verification', controller.resendEmailVerification)//8
@@ -26,7 +26,7 @@ router
   // .post('/verify-email/:token', controller.verifyEmail)
   .post('/verify-token', isAuthorized, controller.verifyToken)
   .post('/change-password', isAuthorized, controller.changePassword)
-   .post('/refresh-token', controller.verifyRefreshToken)
+  //  .post('/refresh-token', controller.verifyRefreshToken)
 
    
   // .post('/create-checkout-session', isAuthorized, controller.createCheckoutSession)

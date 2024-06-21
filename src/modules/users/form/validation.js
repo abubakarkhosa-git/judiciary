@@ -17,31 +17,38 @@ const executorNoticeSchema = Joi.object({
   nameOfExecutor: nameSchema.required(),
   noticeDate: Joi.date().required(),
   executorDied: Joi.boolean().default(false),
+  noOfExecutorDied: Joi.number().max(4).required(),
   detailsOfExecutorDied: Joi.array().items(Joi.object({
     nameOfExecutor: nameSchema.required(),
-  })),
+  })
+).required()
+,
 });
 
 const feedbackSchema = Joi.object({
   title: Joi.string().required(),
   description: Joi.string().required(),
-  createdAt: Joi.date().default(Date.now),
+ 
 });
 
 // Validation Schemas
 export const petitionSchema = Joi.object({
-  formType: Joi.string().valid('Petition').required(),
+ 
   
   firstName: Joi.string().required(),
   lastName: Joi.string().required(),
   deceasedGender: Joi.string().valid('Male', 'Female').required(),
   deceasedAddress: addressSchema.required(),
   natureOfGrant: Joi.number().valid(0, 1, 2, 3).required(),
-  feedback: Joi.array().items(feedbackSchema),
+  feedback: feedbackSchema,
 });
 
+const deceasedDomicileSchema = Joi.object({
+  city: Joi.string().required(),
+  country: Joi.string().required(),
+});
 export const oathOfExecutorSchema = Joi.object({
-  formType: Joi.string().valid('OathOfExecutor').required(),
+
   noOfApplicant: Joi.number().max(4).required(),
   applicants: Joi.array().items(Joi.object({
     firstName: Joi.string().required(),
@@ -51,15 +58,15 @@ export const oathOfExecutorSchema = Joi.object({
     codicil: Joi.boolean().required(),
     deathOfDeceased: Joi.date().required(),
     placeOfDeath: addressSchema.required(),
-    deceasedDomicile: addressSchema.required(),
+    deceasedDomicile: deceasedDomicileSchema.required(),
     deceasedProperty: Joi.boolean().allow(null),
     descriptionOfProperty: Joi.when('deceasedProperty', {
       is: true,
       then: Joi.string().required(),
       otherwise: Joi.string().allow(null).optional(),
     }),
-    chooseOption: Joi.number().required().min(0).max(4),
-    noticeToExecutor: Joi.boolean().optional(),
+    chooseOption: Joi.number().required().min(1).max(5),
+    noticeToExecutor: Joi.boolean().required(),
     numberOfExecutorsNotified: Joi.when('noticeToExecutor', {
       is: true,
       then: Joi.number().min(1).max(4).required(),
@@ -68,35 +75,35 @@ export const oathOfExecutorSchema = Joi.object({
     executorDetails: Joi.array().items(executorNoticeSchema).optional(),
   })).required(),
   executorRenounced: Joi.object({
-    type: Joi.boolean().required(),
+    isExecutorRenounced: Joi.boolean().required(),
     numberOfexecutorRenounced: Joi.number().required(),
     executorNames: Joi.array().items(nameSchema).required(),
-  }).optional(),
+  }).required(),
   valueOfPersonalDetail: Joi.object({
     written: Joi.string().required(),
     numerical: Joi.number().required(),
   }).optional(),
-  feedback: Joi.array().items(feedbackSchema),
+  feedback: feedbackSchema,
 });
 
 export const affidavitOfAttestingSchema = Joi.object({
-  formType: Joi.string().valid('AffidavitOfAttesting').required(),
+
   affidavitOfAttesting: Joi.object({
     nameOfWitness: nameSchema.required(),
     address: addressSchema.required(),
     occupation: Joi.string().required(),
     affiantGender: Joi.string().valid('Male', 'Female').required(),
-    documentAffiantWitness: Joi.string().required(),
+    documentAffiantWitness: Joi.string().valid('Codicil', 'Last Will and testament').required(),
     dateOfWill: Joi.date().required(),
     OtherNameOfWitness: nameSchema.required(),
   }).required(),
-  feedback: Joi.array().items(feedbackSchema),
+  feedback: feedbackSchema,
 });
 
 export const uploadDocSchema = Joi.object({
-  formType: Joi.string().valid('UploadDocument').required(),
+
   uploadDoc: Joi.string().required(),
-  feedback: Joi.array().items(feedbackSchema),
+  feedback: feedbackSchema,
 });
 
 export const validateForm = (section, data) => {

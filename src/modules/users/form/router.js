@@ -3,14 +3,13 @@ import controller from './controller.js'
 import { isAuthorized } from '../../../middleware/index.js'
 
 const router = Router()
-
+router.use(isAuthorized)
 router
-.post('/submit-section',isAuthorized, controller.submitFormSection)
-.get('/view/:id', isAuthorized,controller.viewForm)
-// New
-.get('/totalFormsFilled',isAuthorized, controller.getTotalFormsFilled)
-.get('/approvedForms',isAuthorized, controller.getApprovedForms)
-.get('/rejectedForms',isAuthorized, controller.getRejectedForms)
+.post('/submit-section', controller.submitFormSection)
+.get('/view/:id',controller.viewForm)
+.get('/dashboard', controller.userDashboard)
+.patch("/deleteForm/:id", controller.deleteForm)
+
 
 export default router
 
