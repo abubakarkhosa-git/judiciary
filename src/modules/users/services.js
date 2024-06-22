@@ -146,9 +146,7 @@ export const updateUserById = async (userId, data, next) => {
   return await UserModel.findOneAndUpdate({ _id: mongooseUserId }, data)
 }
 export const deleteUserById = async (data) => {
-
   return await UserModel.findOneAndDelete({ _id: data.userId })
-
 }
 
 export const getAllUsersByConditionsByRole = async (condition, skip, limit, removeFields = '') => {

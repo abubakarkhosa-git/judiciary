@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 // Define sub-schema for Address
 const addressSchema = new mongoose.Schema({
@@ -15,20 +15,6 @@ const executorNoticeSchema = new mongoose.Schema({
     lastName: { type: String },
   },
   noticeDate: Date,
-  executorDied: {
-    type: Boolean,
-    default: false,
-  },
-  noOfExecutorDied:{
-    type: Number,
-    max: 4,
-  },
-  detailsOfExecutorDied: [{
-    nameOfExecutor: {
-      firstName: { type: String },
-      lastName: { type: String },
-    }
-  }]
 });
 
 // Define sub-schema for Feedback
@@ -39,7 +25,6 @@ const feedbackSchema = new mongoose.Schema({
 
 // Define main form schema
 const formSchema = new mongoose.Schema({
- 
   formType: { type: String },
   probateRegistry: { type: String },
 
@@ -48,7 +33,7 @@ const formSchema = new mongoose.Schema({
     lastName: { type: String },
     deceasedGender: {
       type: String,
-      enum: ['Male', 'Female'],
+      enum: ["Male", "Female"],
     },
     deceasedAddress: addressSchema,
     natureOfGrant: {
@@ -63,41 +48,63 @@ const formSchema = new mongoose.Schema({
       type: Number,
       max: 4,
     },
-    applicants: [{
-      firstName: { type: String },
-      lastName: { type: String },
-      address: addressSchema,
-      occupation: { type: String },
-      codicil: Boolean,
-      deathOfDeceased: Date,
-      placeOfDeath: addressSchema,
-      deceasedDomicile: {
-        city: { type: String },
-        country: { type: String },
+    applicants: [
+      {
+        firstName: { type: String },
+        lastName: { type: String },
+        address: addressSchema,
+        occupation: { type: String },
       },
-      deceasedProperty: {
-        type: Boolean,
-        descriptionOfProperty: { type: String },
-      },
-      chooseOption: {
+    ],
+    //codicil
+    codicil: Boolean,
+    deathOfDeceased: Date,
+    placeOfDeath: addressSchema,
+    deceasedDomicile: {
+      city: { type: String },
+      country: { type: String },
+    },
+    deceasedProperty: {
+      type: Boolean,
+      descriptionOfProperty: { type: String },
+    },
+    chooseOption: {
+      type: Number,
+      enum: [1, 2, 3, 4, 5],
+    },
+    noticeToExecutor: {
+      type: Boolean,
+      numberOfExecutorsNotified: {
         type: Number,
-        enum: [ 1, 2, 3, 4,5],
+        executorDetails: [executorNoticeSchema],
       },
-      noticeToExecutor: {
-        type: Boolean,
-        numberOfExecutorsNotified: {
-          type: Number,
-          executorDetails: [executorNoticeSchema],
-        }
-      }
-    }],
+    },
+    executorDied: {
+      type: Boolean,
+      default: false,
+    },
+    noOfExecutorDied: {
+      type: Number,
+      max: 4,
+    },
+    detailsOfExecutorDied: [
+      {
+        nameOfExecutor: {
+          firstName: { type: String },
+          lastName: { type: String },
+        },
+      },
+    ],
+
     executorRenounced: {
       isExecutorRenounced: Boolean,
       numberOfexecutorRenounced: { type: Number },
-      executorNames: [{
-        firstName: { type: String },
-        lastName: { type: String },
-      }],
+      executorNames: [
+        {
+          firstName: { type: String },
+          lastName: { type: String },
+        },
+      ],
     },
     valueOfPersonalDetail: {
       written: { type: String },
@@ -115,7 +122,7 @@ const formSchema = new mongoose.Schema({
     occupation: { type: String },
     affiantGender: {
       type: String,
-      enum: ['Male', 'Female'],
+      enum: ["Male", "Female"],
     },
     documentAffiantWitness: String,
     dateOfWill: Date,
@@ -127,31 +134,29 @@ const formSchema = new mongoose.Schema({
   },
 
   uploadDoc: {
-  
-    uploadDoc:{type:String},
+    uploadDoc: { type: String },
     feedback: feedbackSchema,
   },
   isDisable: {
     type: Boolean,
-    default: false
+    default: false,
   },
   formStatus: {
     type: String,
-    enum: ['Unknown', 'Approved', 'Rejected'],
-    default: 'Unknown'
+    enum: ["Unknown", "Approved", "Rejected"],
+    default: "Unknown",
   },
-  createdAt:{
+  createdAt: {
     type: Date,
-       default: Date.now
+    default: Date.now,
   },
   user: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'User', // Assuming 'User' is your user model
+    ref: "User", // Assuming 'User' is your user model
     required: true,
   },
 });
 
-const Form = mongoose.model('Form', formSchema);
-
+const Form = mongoose.model("Form", formSchema);
 
 export default Form;

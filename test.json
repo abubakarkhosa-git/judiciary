@@ -1,0 +1,82 @@
+
+{
+    "section": "oathOfExecutor",
+    "formId": "6675a3cfb59c74f4ca2e49fa",
+    "data": {
+      "noOfApplicant": 1,
+      "applicants": [
+        {
+          "firstName": "Jane",
+          "lastName": "Smith",
+          "address": {
+            "addressLine1": "456 Park Ave",
+            "island": "OKARA",
+            "city": "Another City",
+            "country": "Another Country"
+          },
+          "occupation": "Lawyer"
+        }
+],
+          "codicil": true,
+          "deathOfDeceased": "2023-01-15T00:00:00Z",
+          "placeOfDeath": {
+            "addressLine1": "789 Oak St",
+            "island": "OKARA",
+            "city": "Yet Another City",
+            "country": "Yet Another Country"
+          },
+          "deceasedDomicile": {
+            "city": "Final City",
+            "country": "Final Country"
+          },
+          "deceasedProperty": true,
+          "descriptionOfProperty": "House, car, jewelry",
+          "chooseOption": 3,
+          "noticeToExecutor": true,
+          "numberOfExecutorsNotified": 1,
+          "executorDetails": [
+            {
+              "nameOfExecutor": {
+                "firstName": "Michael",
+                "lastName": "Johnson"
+              },
+              "noticeDate": "2023-01-20T00:00:00Z"
+    }],
+
+              "executorDied": true,
+              "noOfExecutorDied": 1,
+              "detailsOfExecutorDied": [
+                {
+                  "nameOfExecutor": {
+                    "firstName": "Jane",
+                    "lastName": "Smith"
+                  }
+                }
+              ]
+           ,
+          
+          "executorRenounced": {
+            "isExecutorRenounced": true,
+            "numberOfexecutorRenounced": 3,
+            "executorNames": [
+              {
+                "firstName": "Michael",
+                "lastName": "Johnson"
+              }, {
+                "firstName": "Cake",
+                "lastName": "Johnson"
+              },
+               {
+                "firstName": "Biscuit",
+                "lastName": "Johnson"
+              }
+            ]
+          },
+          "valueOfPersonalDetail": {
+            "written": "Five thousand",
+            "numerical": 5000
+          }
+        } }
+      
+     
+    

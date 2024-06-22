@@ -103,13 +103,14 @@ USERID_INVALID:"Invalid user ID forma",
 USER_ALREADY_VERIFIED:"Your account is already verified. Thank you!",
 DUPLICATE_ADDRESS_TYPE:"Duplicate Address's is not Allowed",
 // From
-FORM_DELETED:"We apologize, but the form you are trying to access is no longer available.",
-FORM_NOT_FOUND:"Form not found",
-INVALID_FORM_SECTION:"Invalid Form Section",
-ACCESS_DENIED:"Access Denied",
-FEEDBACK_ADDED:"Feedback Added Successfully",
-INVALID_STATUS:"Invalid Status",
-FORM_STATUS:"Form Status Updated Successfully"
+FORM_DELETED: "We apologize, but the form you are attempting to access is no longer available.",
+FORM_NOT_FOUND: "The requested form could not be found.",
+INVALID_FORM_SECTION: "The specified form section is invalid.",
+ACCESS_DENIED: "You do not have permission to access this resource.",
+FEEDBACK_ADDED: "Your feedback has been successfully submitted.",
+INVALID_STATUS: "The provided status is invalid.",
+FORM_STATUS: "The form status has been successfully updated.",
+INVALID_FORMID: "The form ID format is invalid."
 };
 
 
