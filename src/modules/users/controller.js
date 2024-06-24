@@ -95,7 +95,8 @@ export const signUp = async (req, res, next) => {
     }
 
     const {
-  
+      emailAddress,
+      mobilePhone,
       password,
       confirmPassword,
       userType,
@@ -105,6 +106,22 @@ export const signUp = async (req, res, next) => {
     if (password !== confirmPassword) {
       return next(apiError.badRequest(MESSEGES.PASSWORD_MISMATCH, "signUp"));
     }
+    const existingUser = await getUserByConditions({
+      $or: [{ emailAddress }, { mobilePhone }],
+    });
+
+
+    if (existingUser) {
+      if (existingUser.emailAddress === emailAddress) {
+        return next(
+          apiError.badRequest(MESSEGES.USER_ALREADY_EXIST_MESSAGE, "signUp")
+        );
+      } else {
+        return next(apiError.badRequest(MESSEGES.MOBILE_ALREADY_USE, "signUp"));
+      }
+    }
+
+
     const hashedPassword = await bcrypt.hash(password, 10);
     const smsOTP = "1234"; // Fixed SMS OTP '1234' Change it Later
     const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // OTP expires in 10 minutes
@@ -336,9 +353,8 @@ export const CompleteProfile = async (req, res, next) => {
       emailVerificationToken,
       emailVerificationTokenExpiry,
     });
-
    
-    await sendVerifyEmail(updatedUser.emailAddress, emailVerificationToken);
+    await sendVerifyEmail(user.emailAddress, emailVerificationToken);
 
   
     return res.status(201).send({
@@ -351,6 +367,61 @@ export const CompleteProfile = async (req, res, next) => {
     return next(apiError.internal(error, "CompleteProfile"));
   }
 };
+
+
+
+// export const CompleteProfile = async (req, res, next) => {
+//   try {
+//     const validationResult = validateCompleteProfile(req.body);
+//     if (validationResult.error) {
+//       return res
+//         .status(400)
+//         .send({ message: validationResult.error.details[0].message });
+//     }
+
+//     const { userId, personalIdInfo, addresses } = req.body;
+
+//     if (addresses.length !== 3) {
+//       return next(
+//         apiError.badRequest(MESSEGES.INVALID_ADDRESS, "completeProfile")
+//       );
+//     }
+
+//     const user = await UserModel.findById(userId).select(
+//       "emailAddress userType _id"
+//     );
+//     if (!user) {
+//       return next(
+//         apiError.notFound(MESSEGES.USER_NOT_FOUND, "completeProfile")
+//       );
+//     }
+
+//     user.personalIdInfo = personalIdInfo;
+//     user.addresses = addresses;
+
+//     const emailVerificationToken = uuidv4();
+//     const emailVerificationTokenExpiry = new Date(Date.now() + 10 * 60 * 1000);
+
+//     user.emailVerificationToken = emailVerificationToken;
+//     user.emailVerificationTokenExpiry = emailVerificationTokenExpiry;
+//     await user.save();
+
+//     await sendVerifyEmail(user.emailAddress, emailVerificationToken);
+
+//     const savedUser = await UserModel.findById(user._id).select(
+//       "emailAddress userType _id"
+//     );
+
+//     return res.status(201).send({
+//       isSuccess: true,
+//       message: MESSEGES.COMPLETE_PROFILE,
+//       user: savedUser,
+//     });
+//   } catch (error) {
+//     console.error(error);
+//     return next(apiError.internal(error, "CompleteProfile"));
+//   }
+// };
 
 
 // Verify Email Token 
