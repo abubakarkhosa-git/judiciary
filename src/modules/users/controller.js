@@ -91,8 +91,9 @@ export const signUp = async (req, res, next) => {
   try {
     const validationResult = validateUserInputs(req.body);
     if (validationResult.error) {
-      return next(apiError.badRequest(validationResult.msg, "signUp"));
+      return next(apiError.badRequest(validationResult.msg, 'signUp'));
     }
+
     const {
       emailAddress,
       mobilePhone,
@@ -103,41 +104,38 @@ export const signUp = async (req, res, next) => {
     } = req.body;
 
     if (password !== confirmPassword) {
-      apiError.badRequest(MESSEGES.PASSWORD_MISMATCH, "signup")
+      return next(apiError.badRequest(MESSEGES.PASSWORD_MISMATCH, 'signUp'));
     }
 
     const existingUser = await UserModel.findOne({
       $or: [{ emailAddress }, { mobilePhone }],
-    });
+    }).select('emailAddress mobilePhone userType _id');
 
     if (existingUser) {
       if (existingUser.emailAddress === emailAddress) {
-        return next(
-          apiError.badRequest(MESSEGES.USER_ALREADY_EXIST_MESSAGE, "signup")
-        );
+        return next(apiError.badRequest(MESSEGES.USER_ALREADY_EXIST_MESSAGE, 'signUp'));
       } else {
-        return next(apiError.badRequest(MESSEGES.MOBILE_ALREADY_USE, "signup"));
+        return next(apiError.badRequest(MESSEGES.MOBILE_ALREADY_USE, 'signUp'));
       }
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const smsOTP = "1234"; // Fixed SMS OTP '1234' Change it Later
+    const smsOTP = '1234'; // Fixed SMS OTP '1234' Change it Later
     const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // OTP expires in 10 minutes
 
     const user = new UserModel({
       ...req.body,
       password: hashedPassword,
       userType,
-      smsOTP, 
+      smsOTP,
       otpExpires,
-      institutionDetails:
-        userType === "Institution" ? institutionDetails : null,
-      institutionCode: userType === "Institution" ? uuidv4() : null,
+      institutionDetails: userType === 'Institution' ? institutionDetails : null,
+      institutionCode: userType === 'Institution' ? uuidv4() : null,
     });
 
     await user.save();
 
-    if (userType === "Institution") {
+    if (userType === 'Institution') {
       const institutionDetail = new InstitutionDetail({
         userId: user._id,
         institutionCode: user.institutionCode,
@@ -145,16 +143,18 @@ export const signUp = async (req, res, next) => {
       });
       await institutionDetail.save();
     }
-    return res
-      .status(201)
-      .send({
-        isSuccess: true,
-        message: MESSEGES.USER_REGISTERED_SUCCESSFULLY,
-     
-      });
+
+    // Fetch the user with selective fields after saving
+    const savedUser = await UserModel.findById(user._id).select('emailAddress mobilePhone userType _id');
+
+    return res.status(201).send({
+      isSuccess: true,
+      message: MESSEGES.USER_REGISTERED_SUCCESSFULLY,
+      user: savedUser,
+    });
   } catch (error) {
     console.error(error);
-    return next(apiError.internal(error, "signup"));
+    return next(apiError.internal(error, 'signUp'));
   }
 };
 // VErify SMS OTP
@@ -324,13 +324,19 @@ export const CompleteProfile = async (req, res, next) => {
     }
 
      // Check for duplicate addressType values
-     const addressTypes = addresses.map((address) => address.addressType);
-     const uniqueAddressTypes = new Set(addressTypes);
-     if (uniqueAddressTypes.size !== addressTypes.length) {
-       return next(apiError.badRequest(MESSEGES.DUPLICATE_ADDRESS_TYPE, "completeProfile"));
-     }
+    //  const addressTypes = addresses.map((address) => address.addressType);
+    //  const uniqueAddressTypes = new Set(addressTypes);
 
-    const user = await UserModel.findById(userId);
+    //  if (uniqueAddressTypes.size !== addressTypes.length) {
+    //    return next(apiError.badRequest(MESSEGES.DUPLICATE_ADDRESS_TYPE, "completeProfile"));
+    //  }
+
+    
+
+
+    const user = await UserModel.findById(userId ).select('emailAddress  userType _id');
+
+
     if (!user) {
       return next(apiError.notFound(MESSEGES.USER_NOT_FOUND, "completeProfile"));
     }
@@ -346,9 +352,20 @@ export const CompleteProfile = async (req, res, next) => {
     await user.save();
     
     // // Send verification email
-    await sendVerifyEmail(user.emailAddress, emailVerificationToken);
+    // await sendVerifyEmail(user.emailAddress, emailVerificationToken);
 
-    res.status(200).send({ message: "Profile completed successfully. Please verify your email." });
+    // const { password: _, ...userWithoutPassword } = user.toObject();
+
+    const savedUser = await UserModel.findById(user._id).select('emailAddress  userType _id');
+
+
+    return res.status(201).send({
+      isSuccess: true,
+      message: MESSEGES.COMPLETE_PROFILE,
+      user:savedUser
+    });
+
+  
   } catch (error) {
     console.error(error);
     return next(apiError.internal(error, "CompleteProfile"));

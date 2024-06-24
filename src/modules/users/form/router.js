@@ -1,12 +1,19 @@
-const express = require('express');
-const { addForm, viewForm, requestFormsCount,updateForm,deleteForm } = require('./controller');
+import { Router } from 'express'
+import controller from './controller.js'
+import { isAuthorized } from '../../../middleware/index.js'
+const router = Router()
 
-const router = express.Router();
+router
+.post('/addForm', isAuthorized,controller.addForm)
+.get('/viewForm/:id', isAuthorized,controller.viewForm)
+.get('/requestForms',isAuthorized, controller.requestFormsCount)
+.put('/updateForm/:id', isAuthorized,controller.updateForm)
+.delete("/deleteForm/:id",isAuthorized,controller.deleteForm)
 
-router.post('/addForm', addForm);
-router.get('/viewForm/:id', viewForm);
-router.get('/requestForms', requestFormsCount);
-router.put('/updateForm/:id', updateForm)
-router.delete("/deleteForm/:id", deleteForm)
+    
 
-module.exports = router;
+export default router
+
+
+
+

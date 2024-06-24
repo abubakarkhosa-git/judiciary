@@ -89,6 +89,7 @@ EMAIL_VARIFIED:'Email verified successfully.Now Complete Your Profile',
 EMAIL_ALREADY_VERIFIED:'Email already verified',
 PASSWOED_RESET:'Password reset email sent successfully',
 PASSWORD_FORGOT:"Password Reset successfully",
+COMPLETE_PROFILE: "Profile completed successfully. Please verify your email.",
 
 //ERROR MESSAGE
 VALID_ADDRESS:"Please Send Valid Number of Address's",

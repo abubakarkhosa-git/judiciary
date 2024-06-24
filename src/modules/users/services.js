@@ -58,10 +58,7 @@ export const sendForgotPassEmail = async (email, resetToken) => {
       pass: process.env.EMAIL_PASS,
     },
   });
-
-  // const resetUrl = `${process.env.CLIENT_URL}/reset-password/${resetToken}`;
-
-  const mailOptions = {
+ const mailOptions = {
     from: process.env.EMAIL_USER,
     to: email,
     subject: 'Password Reset',
