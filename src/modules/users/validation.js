@@ -217,8 +217,10 @@ export const validateSMSResend = (data) => {
 // validateResetToken Used For Forgot Password:-
 export const validateResetPass = (data) => {
   const Schema = Joi.object({
-    token: Joi.string().required(),         
+           
     newPassword: Joi.string().min(8).max(30).required(),   
+    confirmPassword: Joi.string().min(8).max(30).required(),   
+
   });
 
   const result = Schema.validate(data);

@@ -1,8 +1,9 @@
 import { MESSEGES } from "../../constants/index.js";
 import { apiError } from "../../utils/apiErrorHandler.js";
 import Form from "../users/form/model.js";
-import { generateFormNumber } from "./services.js";
+import { countForms, findAllForms, findFormById } from "./services.js";
 import { validateFeedback, validateUpdateFormStatus } from "./validation.js";
+
 
 export const addFeedback = async (req, res, next) => {
   try {
@@ -13,7 +14,7 @@ export const addFeedback = async (req, res, next) => {
 
     const { formId, section, feedback } = req.body;
 
-    const form = await Form.findById(formId);
+    const form = await findFormById(formId);
 
     if (!form) {
       return next(apiError.notFound(MESSEGES.FORM_NOT_FOUND, "Add-FeedBack"));
@@ -44,12 +45,18 @@ export const addFeedback = async (req, res, next) => {
 };
 export const getFormRequests = async (req, res, next) => {
   try {
-    const forms = await Form.find({ isDisable: false }).lean();
+    const forms = await findAllForms();
     if (!forms || forms.length === 0) {
       return next(
         apiError.notFound(MESSEGES.FORM_NOT_FOUND, "getFormRequests")
       );
     }
+    const generateFormNumber = (form) => {
+      const createdAt = new Date(form.createdAt);  // Convert to Date object
+      const year = createdAt.getFullYear();  // Extract the year
+      const sequenceNumber = form._id.toString().slice(-4);  // Use the last 4 digits of the _id as a sequence number
+      return `${year}/CLE/GEN/${sequenceNumber}`;
+    };
     // Prepare the response by mapping over the fetched forms
     const response = forms.map((form) => ({
       formNo: generateFormNumber(form),
@@ -80,7 +87,7 @@ export const updateFormStatus = async (req, res, next) => {
       return next(apiError.badRequest(validation.msg, "Update-Form-Status"));
     }
 
-    const form = await Form.findById(formId);
+    const form = await findFormById(formId);
     if (!form) {
       return next(
         apiError.notFound(MESSEGES.FORM_NOT_FOUND, "updateFormStatus")
@@ -107,11 +114,15 @@ export const updateFormStatus = async (req, res, next) => {
     return next(apiError.internal(error, "Add-FeedBack"));
   }
 };
+
 export const adminDashboard = async (req, res, next) => {
   try {
-    const totalForms = await Form.countDocuments({ isDisable: false });
 
-    const approvedForms = await Form.countDocuments({ formStatus: "Approved" });
+
+    const totalForms = await countForms({ isDisable: false });
+    const approvedForms = await countForms({ formStatus: "Approved" });
+    // const totalForms = await Form.countDocuments({ isDisable: false });
+    // const approvedForms = await Form.countDocuments({ formStatus: "Approved" });
     const Approvepercentage = (approvedForms / totalForms) * 100 || 0;
 
     const pendingForms = totalForms - approvedForms;

@@ -8,7 +8,7 @@ const Messages = {
   FUll_NAME_INVALID: "Hmm, the full name you entered seems to be invalid. Please provide your complete name.",
   PASSWORD_INVALID: "Uh-oh! The password you entered is invalid. Please try again.",
   PASSWORD_WEEK: "Oh no! Your password is weak. Please choose a stronger one for better security.",
-  USER_ALREADY_EXIST_MESSAGE: "Oh dear! It seems like this user email or username already exists. Please try a different one.",
+  USER_ALREADY_EXIST_MESSAGE: "Oh dear! It seems like this user email or phone number already exists. Please try a different one.",
   USERNAME_PASSWROD_MUST_MESSAGE: "Hey there! Both username and password are required fields. Please provide them.",
   USERNAME_INVALID: "Oops! The username you entered is invalid. Please try again.",
   EMAIL_SUCCESFULLY_SENT: "Great news! Your email has been sent successfully.",
@@ -22,7 +22,6 @@ const Messages = {
   CARD_NO_ALREADY_EXIST_MESSAGE: "Oh no! It looks like this card number already exists. Please use a different one.",
   CARD_SUCCESFULLY_ADDED_MESSAGE: "Congratulations! Your card has been successfully added.",
   PASSWORD_MISMATCH: "Oh dear! The new password and confirm password must match. Please try again.",
-  PASSWORD_UPDATED: "Success! Your password has been changed successfully.",
   OLD_PASSWORD_INVALID: "Oops! The old password you entered is invalid. Please try again.",
   ALREADY_USED_PASSWORD: "Sorry, but you have already used this password. Please choose a new one.",
   NOT_AUTORIZED: "Oops! You are not authorized to perform this action. Please contact support for assistance.",
@@ -86,11 +85,14 @@ RESEND_SMS:"An SMS OTP has been resent successfully to your registered phone num
 USER_VERIFIED: "User verified successfully.",
 SMS_OTP_VERIFIED_Email_OTP_SENT:"SMS OTP verified successfully. An email OTP has been sent to your registered email address.",
 EMAIL_VARIFIED:'Email verified successfully.Now Please Complete Your Profile',
+EMAIL_VERIFICATION_MAIL: "Please verify your email to activate your account. Check your inbox for the verification link.",
 EMAIL_ALREADY_VERIFIED:'Email already verified',
 PASSWOED_RESET:'Password reset email sent successfully',
 PASSWORD_FORGOT:"Password Reset successfully",
 EMAIL_VARIFICATION_COMPLETE:'Email verified successfully.Now You Can Signin',
 COMPLETE_PROFILE: "Profile completed successfully. Please verify your email.",
+PASSWORD_UPDATED: "Success! Your password has been changed successfully.",
+
 
 //ERROR MESSAGE
 INVALID_ADDRESS:"Please Send Valid Number of Address's",

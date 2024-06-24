@@ -98,7 +98,7 @@ export const generateForgotEmailTemplate = (resetToken) => {
                                                 </tr>
                                             </tbody>
                                         </table>
-                                        <p style="margin-top:0;margin-bottom:10px">If you don’t forgot your password within 3 hours, the link will expire. You can request a new reset link by visiting: <a style=" color:#723BFF !important" href="${config.frontEndUrl}auth/password-reset-resend-email" target="_blank">${config.frontEndUrl}auth/password-reset-resend-email</a></p>
+                                        <p style="margin-top:0;margin-bottom:10px">If you don’t forgot your password within 1 hour, the link will expire. You can request a new reset link by visiting: <a style=" color:#723BFF !important" href="${config.frontEndUrl}auth/password-reset-resend-email" target="_blank">${config.frontEndUrl}auth/password-reset-resend-email</a></p>
                                         <p style="margin-top:0;margin-bottom:10px">Thanks,<br>The Onu Team</p>
                                     </td>
                                 </tr>
