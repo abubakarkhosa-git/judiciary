@@ -1,14 +1,14 @@
 import { nanoid } from "nanoid";
 import mongoose from "mongoose";
-import { UserModel, InstitutionDetail } from "./model.js";
+import { UserModel } from "./model.js";
 import bcrypt from "bcrypt";
 import {
-  validateSignUpInputs,
+ 
   validateSignInInputs,
-  validateForgotPassword,
+  
   validateResetPassword,
   validateChangePassword,
-  validateResetToken,
+  validateResetPass,
   validateCheckoutSession,
   validatePortalSession,
   validateResendEmailVerify,
@@ -23,27 +23,31 @@ import {
   validateEmailResend,
   validateStripeCustomerUpdate,
   validateUserInputs,
-  validateEmail,
-  validateSMSsend,
- validateCompleteProfile,
-  validateVerifysend, 
+  validateResendEmailOTP,
+  validateSMSResend,
+  validateCompleteProfile,
   validateSmsOTP,
   validateEmailOTP,
+  validateEmail,
 } from "./validation.js";
 
 import {
   createUser,
   getUserByConditions,
   updateUser,
-  getUserByCompanyDetail,
+
   getAllUsersByConditionsByRole,
   countUsersByCondition,
   updateUserByCondition,
   deleteUserById,
-  sendVerifyEmail,
+
+
   
-  sendOtpEmail,
-  sendForgotPassEmail,
+ 
+  getUserById,
+  getUserByResetToken,
+  updatePassword,
+  saveInstitutionDetails,
 } from "./services.js";
 
 import {
@@ -52,7 +56,6 @@ import {
   generateRefreshToken,
   generateUniqueUsername,
   generateEmailVerificationToken,
-  verifyJwtToken,
   portalSession,
   getStripeOrderDetails,
 } from "../../utils/index.js";
@@ -66,7 +69,7 @@ import {
 } from "./companies/service.js";
 import {
   sendVerificationEmail,
-  createStripeCustomer,
+ 
   checkoutSession,
   stirpeCustomerUpdate,
 } from "../../utils/index.js";
@@ -76,22 +79,19 @@ import {
 } from "./subscription/service.js";
 import {
   getRolesByConditions,
-  updateRolesByconditions,
+
 } from "./roles-permissions/service.js";
 
-
-
 import { v4 as uuidv4 } from "uuid";
+import { generateOtp, sendForgotPassEmail, sendOtpEmail, sendVerifyEmail } from "../../utils/nodeMail.js";
 
-const generateOtp = () => Math.floor(1000 + Math.random() * 9000);
-
-
+// Make instance of the User Signup
 
 export const signUp = async (req, res, next) => {
   try {
     const validationResult = validateUserInputs(req.body);
     if (validationResult.error) {
-      return next(apiError.badRequest(validationResult.msg, 'signUp'));
+      return next(apiError.badRequest(validationResult.msg, "signUp"));
     }
 
     const {
@@ -104,48 +104,46 @@ export const signUp = async (req, res, next) => {
     } = req.body;
 
     if (password !== confirmPassword) {
-      return next(apiError.badRequest(MESSEGES.PASSWORD_MISMATCH, 'signUp'));
+      return next(apiError.badRequest(MESSEGES.PASSWORD_MISMATCH, "signUp"));
     }
-
-    const existingUser = await UserModel.findOne({
+    const existingUser = await getUserByConditions({
       $or: [{ emailAddress }, { mobilePhone }],
-    }).select('emailAddress mobilePhone userType _id');
+    });
+
 
     if (existingUser) {
       if (existingUser.emailAddress === emailAddress) {
-        return next(apiError.badRequest(MESSEGES.USER_ALREADY_EXIST_MESSAGE, 'signUp'));
+        return next(
+          apiError.badRequest(MESSEGES.USER_ALREADY_EXIST_MESSAGE, "signUp")
+        );
       } else {
-        return next(apiError.badRequest(MESSEGES.MOBILE_ALREADY_USE, 'signUp'));
+        return next(apiError.badRequest(MESSEGES.MOBILE_ALREADY_USE, "signUp"));
       }
     }
 
+
     const hashedPassword = await bcrypt.hash(password, 10);
-    const smsOTP = '1234'; // Fixed SMS OTP '1234' Change it Later
+    const smsOTP = "1234"; // Fixed SMS OTP '1234' Change it Later
     const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // OTP expires in 10 minutes
 
-    const user = new UserModel({
+    const userData = {
       ...req.body,
       password: hashedPassword,
       userType,
       smsOTP,
       otpExpires,
-      institutionDetails: userType === 'Institution' ? institutionDetails : null,
-      institutionCode: userType === 'Institution' ? uuidv4() : null,
-    });
+      institutionDetails: userType === "Institution" ? institutionDetails : null,
+      institutionCode: userType === "Institution" ? uuidv4() : null,
+    };
 
-    await user.save();
-
-    if (userType === 'Institution') {
-      const institutionDetail = new InstitutionDetail({
-        userId: user._id,
-        institutionCode: user.institutionCode,
-        userType,
-      });
-      await institutionDetail.save();
+    const user = await createUser(userData, next);
+    if (userType === "Institution") {
+    await saveInstitutionDetails(user._id,user.institutionCode,userType)
     }
 
     // Fetch the user with selective fields after saving
-    const savedUser = await UserModel.findById(user._id).select('emailAddress mobilePhone userType _id');
+    
+    const savedUser = await getUserByConditions({ _id: user._id }, "emailAddress mobilePhone userType _id");
 
     return res.status(201).send({
       isSuccess: true,
@@ -154,10 +152,12 @@ export const signUp = async (req, res, next) => {
     });
   } catch (error) {
     console.error(error);
-    return next(apiError.internal(error, 'signUp'));
+    return next(apiError.internal(error, "signUp"));
   }
 };
-// VErify SMS OTP
+
+// VErify SMS OTP:-
+
 export const verifySmsOtp = async (req, res, next) => {
   try {
     const validationResult = validateSmsOTP(req.body);
@@ -167,91 +167,130 @@ export const verifySmsOtp = async (req, res, next) => {
 
     const { userId, smsOTP } = req.body;
 
-    if (!mongoose.Types.ObjectId.isValid(userId)) {
-      return next(apiError.badRequest(MESSEGES.USERID_INVALID, "verifySmsOtp"));
-    }
-    const user = await UserModel.findById(userId);
+    const user = await getUserById(userId);
+
     if (!user) {
       return next(apiError.notFound(MESSEGES.USER_NOT_FOUND, "verifySmsOtp"));
     }
 
-    // Check if the user is already verified
+
+  
     if (!user.smsOTP) {
-      return next(apiError.badRequest(MESSEGES.USER_ALREADY_VERIFIED, "verifySmsOtp"));
+      return next(
+        apiError.badRequest(MESSEGES.USER_ALREADY_VERIFIED, "verifySmsOtp")
+      );
     }
 
+     
     if (user.smsOTP !== smsOTP || user.otpExpires < Date.now()) {
       return next(apiError.badRequest(MESSEGES.INVALID_OTP, "verifySmsOtp"));
     }
 
-    // If SMS OTP is correct, nullify the SMS OTP
+   
     user.smsOTP = null;
 
-    // Generate and send email OTP
+  
     const emailAddressOTP = generateOtp();
     user.emailAddressOTP = emailAddressOTP;
     user.otpExpires = new Date(Date.now() + 10 * 60 * 1000); // OTP expires in 10 minutes
     await user.save();
 
     await sendOtpEmail(user.emailAddress, emailAddressOTP);
-
     return res.status(200).send({
       isSuccess: true,
       message: MESSEGES.EMAIL_OTP_SENT_SUCCESSFULLY,
-   });
+      user: { _id: user._id },
+    });
   } catch (error) {
     console.error(error);
     return next(apiError.internal(error, "verifySmsOtp"));
   }
 };
-// Verify Email OTP
+// Verify Email OTP:-
+
 export const verifyEmailOtp = async (req, res, next) => {
   try {
+    
     const validationResult = validateEmailOTP(req.body);
     if (validationResult.error) {
       return next(apiError.badRequest(validationResult.msg, "verifyEmailOTP"));
     }
 
     const { userId, emailAddressOTP } = req.body;
-    if (!mongoose.Types.ObjectId.isValid(userId)) {
-      return next(apiError.badRequest(MESSEGES.USERID_INVALID, "verifyEmailOtp"));  
-    }
-    const user = await UserModel.findById(userId);
-   
+
+    // Fetch user by ID
+    const user = await getUserById(userId);
     if (!user) {
       return next(apiError.notFound(MESSEGES.USER_NOT_FOUND, "verifyEmailOTP"));
     }
-    if (
-      user.emailAddressOTP !== emailAddressOTP ||
-      user.otpExpires < Date.now()
-    ) {
-      return next(apiError.badRequest(MESSEGES.INVALID_OTP, "verifyEmailOTP"));
-    }
-     // Check if the user is already verified
-     if (!user.emailAddressOTP) {
+
+    // Check if the user is already verified
+    if (!user.emailAddressOTP) {
       return next(apiError.badRequest(MESSEGES.USER_ALREADY_VERIFIED, "verifyEmailOTP"));
     }
-    // OTP is correct 
-    user.emailAddressOTP = null;
-    user.smsOTP = null;
-    user.otpExpires = null;
-    await user.save();
 
-    return res
-      .status(200)
-      .send({
-        isSuccess: true,
-        message: MESSEGES.EMAIL_VARIFIED,
-     
-      });
+    // Validate email OTP and expiration time
+    if (user.emailAddressOTP !== emailAddressOTP || user.otpExpires < Date.now()) {
+      return next(apiError.badRequest(MESSEGES.INVALID_OTP, "verifyEmailOTP"));
+    }
+
+    // OTP is correct, nullify the OTP fields
+    await updateUser(userId, {
+      emailAddressOTP: null,
+      smsOTP: null,
+      otpExpires: null,
+    });
+
+    // Respond to the client
+    return res.status(200).send({
+      isSuccess: true,
+      message: MESSEGES.EMAIL_VARIFIED,
+      user: { _id: user._id },
+    });
   } catch (error) {
     console.error(error);
     return next(apiError.internal(error, "verifyEmailOtp"));
   }
 };
-export const reSendEmail = async (req, res, next) => {
+
+// Resend SMS OTP:-
+
+export const reSendSmsOTP = async (req, res, next) => {
   try {
-    const validationResult = validateEmail(req.body);
+    const validationResult = validateSMSResend(req.body);
+    if (validationResult.error) {
+      return next(apiError.badRequest(validationResult.msg, "smsResend"));
+    }
+
+    const { mobilePhone } = req.body;
+
+
+    const user = await getUserByConditions({ mobilePhone });
+    if (!user) {
+      return next(apiError.notFound(MESSEGES.USER_NOT_FOUND, "smsResend"));
+    }
+
+    // if (!user.smsOTP) {
+    //   return next(apiError.badRequest(MESSEGES.USER_ALREADY_VERIFIED, "smsResend"));
+    // }
+
+    const smsOTP = "1234";
+    user.smsOTP = smsOTP;
+    user.otpExpires = new Date(Date.now() + 10 * 60 * 1000); // OTP expires in 10 minutes
+    await user.save();
+
+    res.status(200).send({ message: MESSEGES.RESEND_SMS });
+  } catch (error) {
+    console.error(error);
+    return next(apiError.internal(error, "smsResend"));
+  }
+};
+
+// Resend EMAIL OTP:-
+
+export const reSendEmailOTP = async (req, res, next) => {
+  try {
+    const validationResult = validateResendEmailOTP(req.body);
     if (validationResult.error) {
       return next(apiError.badRequest(validationResult.msg, "emailResend"));
     }
@@ -259,177 +298,210 @@ export const reSendEmail = async (req, res, next) => {
 
     const user = await getUserByConditions({ emailAddress });
     if (!user) {
-      return next(
-        apiError.badRequest(MESSEGES.USER_NOT_FOUND, "emailResend")
-      );
+      return next(apiError.badRequest(MESSEGES.USER_NOT_FOUND, "emailResend"));
     }
 
+     
+  // if (!user.emailAddressOTP) {
+  //       return next(apiError.badRequest(MESSEGES.USER_ALREADY_VERIFIED, "emailResend"));
+  //     }
     const emailAddressOTP = generateOtp();
-  
+
     user.emailAddressOTP = emailAddressOTP;
-    user.otpExpires = new Date(Date.now() + 10 * 60 * 1000);
+    user.otpExpires =  new Date(Date.now() + 10 * 60 * 1000);
 
     await user.save();
     await sendOtpEmail(emailAddress, emailAddressOTP);
 
-    res.status(200).send({ message:MESSEGES.RESEND_EMAIL });
+    res.status(200).send({ message: MESSEGES.RESEND_EMAIL });
   } catch (error) {
     console.error(error);
     return next(apiError.internal(error, "emailResend"));
   }
 };
-// API to send SMS OTP
-export const reSendSms = async (req, res, next) => {
-  try {
 
-    
-    const validationResult = validateSMSsend(req.body);
-    if (validationResult.error) {
-      return next(apiError.badRequest(validationResult.msg, "smsResend"));
-    }
-    const { mobilePhone } = req.body;
+// Complete Profile:-
 
-    const user = await getUserByConditions({ mobilePhone });
-    if (!user) {
-      return next(apiError.notFound(MESSEGES.USER_NOT_FOUND, "smsResend"));   
-    }
-
-    const smsOTP = '1234';
-    user.smsOTP = smsOTP;
-    user.otpExpires = new Date(Date.now() + 10 * 60 * 1000); // OTP expires in 10 minutes
-    await user.save();
-
-    res.status(200).send({ message: MESSEGES.RESEND_SMS });
-  } catch (error) {
- 
-    console.error(error);
-    return next(apiError.internal(error, "smsResend"));
-  }
-};
-// Complete Profile API
 export const CompleteProfile = async (req, res, next) => {
   try {
+  
     const validationResult = validateCompleteProfile(req.body);
     if (validationResult.error) {
-      return res.status(400).send({ message: validationResult.msg });
+      return res.status(400).send({ message: validationResult.error.details[0].message });
     }
+
     const { userId, personalIdInfo, addresses } = req.body;
 
-    if (!addresses || addresses.length <3 ) {
-      return next(apiError.badRequest(MESSEGES.VALID_ADDRESS, "completeProfile"));
-
-    }
-    if(addresses.length > 3){
-      return next(apiError.badRequest(MESSEGES.VALID_ADDRESS, "completeProfile"));
-    }
-
-     // Check for duplicate addressType values
-    //  const addressTypes = addresses.map((address) => address.addressType);
-    //  const uniqueAddressTypes = new Set(addressTypes);
-
-    //  if (uniqueAddressTypes.size !== addressTypes.length) {
-    //    return next(apiError.badRequest(MESSEGES.DUPLICATE_ADDRESS_TYPE, "completeProfile"));
-    //  }
-
     
+    if (addresses.length !== 3) {
+      return next(apiError.badRequest(MESSEGES.INVALID_ADDRESS, "completeProfile"));
+    }
 
-
-    const user = await UserModel.findById(userId ).select('emailAddress  userType _id');
-
-
+    // Fetch user by ID
+    const user = await getUserById(userId, "emailAddress userType _id");
     if (!user) {
       return next(apiError.notFound(MESSEGES.USER_NOT_FOUND, "completeProfile"));
     }
 
-
-    user.personalIdInfo = personalIdInfo;
-    user.addresses = addresses;
-
-    // // Generate an email verification token
+    // Update user profile
     const emailVerificationToken = uuidv4();
-    user.emailVerificationToken = emailVerificationToken;
+    const emailVerificationTokenExpiry = new Date(Date.now() + 10 * 60 * 1000); // OTP expires in 10 minutes
 
-    await user.save();
-    
-    // // Send verification email
-    // await sendVerifyEmail(user.emailAddress, emailVerificationToken);
+   await updateUser(user._id, {
+      personalIdInfo,
+      addresses,
+      emailVerificationToken,
+      emailVerificationTokenExpiry,
+    });
+   
+    await sendVerifyEmail(user.emailAddress, emailVerificationToken);
 
-    // const { password: _, ...userWithoutPassword } = user.toObject();
-
-    const savedUser = await UserModel.findById(user._id).select('emailAddress  userType _id');
-
-
+  
     return res.status(201).send({
       isSuccess: true,
       message: MESSEGES.COMPLETE_PROFILE,
-      user:savedUser
+      user,
     });
-
-  
   } catch (error) {
     console.error(error);
     return next(apiError.internal(error, "CompleteProfile"));
   }
 };
+
+
+
+// export const CompleteProfile = async (req, res, next) => {
+//   try {
+//     const validationResult = validateCompleteProfile(req.body);
+//     if (validationResult.error) {
+//       return res
+//         .status(400)
+//         .send({ message: validationResult.error.details[0].message });
+//     }
+
+//     const { userId, personalIdInfo, addresses } = req.body;
+
+//     if (addresses.length !== 3) {
+//       return next(
+//         apiError.badRequest(MESSEGES.INVALID_ADDRESS, "completeProfile")
+//       );
+//     }
+
+//     const user = await UserModel.findById(userId).select(
+//       "emailAddress userType _id"
+//     );
+//     if (!user) {
+//       return next(
+//         apiError.notFound(MESSEGES.USER_NOT_FOUND, "completeProfile")
+//       );
+//     }
+
+//     user.personalIdInfo = personalIdInfo;
+//     user.addresses = addresses;
+
+//     const emailVerificationToken = uuidv4();
+//     const emailVerificationTokenExpiry = new Date(Date.now() + 10 * 60 * 1000);
+
+//     user.emailVerificationToken = emailVerificationToken;
+//     user.emailVerificationTokenExpiry = emailVerificationTokenExpiry;
+//     await user.save();
+
+//     await sendVerifyEmail(user.emailAddress, emailVerificationToken);
+
+//     const savedUser = await UserModel.findById(user._id).select(
+//       "emailAddress userType _id"
+//     );
+
+//     return res.status(201).send({
+//       isSuccess: true,
+//       message: MESSEGES.COMPLETE_PROFILE,
+//       user: savedUser,
+//     });
+//   } catch (error) {
+//     console.error(error);
+//     return next(apiError.internal(error, "CompleteProfile"));
+//   }
+// };
+
+
+// Verify Email Token 
+
 export const verifyEmailToken = async (req, res, next) => {
   try {
-  
     const { token } = req.params;
 
-    const user = await UserModel.findOne({ emailVerificationToken: token });
+    
+    const user = await getUserByConditions({ emailVerificationToken: token });
 
     if (!user) {
       return next(apiError.notFound(MESSEGES.USER_NOT_FOUND, "verifyEmailToken"));
     }
 
+   
+    if (user.emailVerificationTokenExpiry < Date.now()) {
+      return next(apiError.badRequest(MESSEGES.TOKEN_EXPIRED, "verifyEmailToken"));
+    }
 
-    // Update the user status to indicate that email has been verified
-    user.emailVerificationToken = null;
-    user.emailVerified = true; 
-    user.accountStatus = 'Active'; 
 
-    await user.save();
-    res.status(200).send({ message: MESSEGES.EMAIL_VARIFIED ,data: user});
+     await updateUser(user._id, {
+      emailVerificationToken: null,
+      emailVerificationTokenExpiry: null,
+      emailVerified: true,
+      accountStatus: "Active",
+    });
 
-    // return res.status(200).send({ isSuccess: true, message: 'Email verified successfully. You can now sign in.', data: user });
+    res.status(200).send({ message: MESSEGES.EMAIL_VARIFICATION_COMPLETE });
   } catch (error) {
     console.error(error);
-    return next(apiError.internal(error, 'verifyEmailToken'));
+    return next(apiError.internal(error, "verifyEmailToken"));
   }
 };
-//Email verification
+
+// Resend Email Verification 
+
 export const resendEmailVerification = async (req, res, next) => {
   try {
     const validationResult = validateEmail(req.body);
     if (validationResult.error) {
       return next(apiError.badRequest(validationResult.msg, "ResendverifyEmailToken"));
     }
+
     const { emailAddress } = req.body;
 
-    const user = await UserModel.findOne({ emailAddress });
+    
+    const user = await getUserByConditions({ emailAddress });
+
     if (!user) {
       return next(apiError.notFound(MESSEGES.USER_NOT_FOUND, "ResendverifyEmailToken"));
     }
 
     // If user is already verified, return error
     if (user.emailVerified) {
-      return next(apiError.badRequest(MESSEGES.EMAIL_ALREADY_VERIFIED , "ResendverifyEmailToken"));
-
+      return next(apiError.badRequest(MESSEGES.EMAIL_ALREADY_VERIFIED, "ResendverifyEmailToken"));
     }
 
-    // Resend verification email
-    await sendVerifyEmail(user.emailAddress, user.emailVerificationToken);
+    const emailVerificationToken = uuidv4();
+    const emailVerificationTokenExpiry = new Date(Date.now() + 10 * 60 * 1000); // OTP expires in 10 minutes
 
-    return res.status(200).send({ message: MESSEGES.EMAIL_VARIFIED });
+    // Resend verification email with the new token
+    await sendVerifyEmail(user.emailAddress, emailVerificationToken);
+    
+    // Update user with the new token and expiry time
+    await updateUser(user._id, {
+      emailVerificationToken,
+      emailVerificationTokenExpiry,
+    });
 
+    return res.status(200).send({ message: MESSEGES.EMAIL_VERIFICATION_MAIL });
   } catch (error) {
     console.error(error);
-    return next(error);
+    return next(apiError.internal(error, "ResendverifyEmailToken"));
   }
 };
-// ********************************************************************************************************************************
-// Forgot password
-export const forgotPassword = async (req, res,next) => {
+
+// Forgot Password
+
+export const forgotPassword = async (req, res, next) => {
   try {
     const validationResult = validateEmail(req.body);
     if (validationResult.error) {
@@ -437,54 +509,61 @@ export const forgotPassword = async (req, res,next) => {
     }
     const { emailAddress } = req.body;
 
-    // Find user by email address
-    const user = await UserModel.findOne({ emailAddress });
+    
+    const user = await getUserByConditions({ emailAddress });
     if (!user) {
       return next(apiError.notFound(MESSEGES.USER_NOT_FOUND, "forgotPassword"));
     }
 
-    // Generate and save password reset token
-    const resetToken = uuidv4(); // Implement a function to generate a unique token
+   
+    const resetToken = uuidv4(); 
     user.resetPasswordToken = resetToken;
-    user.resetPasswordExpires = Date.now() + 3600000; // Token expires in 1 hour
-    await user.save();
+    user.resetPasswordExpires = new Date(Date.now() + 3600000); // Token expires in 1 hour
+    await updateUser(user._id, { resetPasswordToken: resetToken, resetPasswordExpires: user.resetPasswordExpires });
 
-    // Send password reset email
+  
     await sendForgotPassEmail(user.emailAddress, resetToken);
 
-    return res
-    .status(200)
-    .send({
+    return res.status(200).send({
       isSuccess: true,
-      message:MESSEGES.PASSWOED_RESET});
+      message: MESSEGES.PASSWOED_RESET,
+    });
   } catch (error) {
-    console.log(error);
+    console.error(error);
     return next(apiError.internal(error, "forgotPassword"));
   }
 };
 
-export const resetPassword = async (req, res,next) => {
+// Reset Password
+
+export const resetPassword = async (req, res, next) => {
   try {
-    const validationResult = validateResetToken(req.body);
+    const validationResult = validateResetPass(req.body);
+
     if (validationResult.error) {
       return next(apiError.badRequest(validationResult.msg, "emailResend"));
     }
-    const { token, newPassword } = req.body;
+  
+    const { token } = req.params;
 
-    // Find user by reset token
-    const user = await UserModel.findOne({
-      resetPasswordToken: token,
-      resetPasswordExpires: { $gt: Date.now() } // Check if token is not expired
-    });
+    const {  newPassword, confirmPassword } = req.body;
+
+    if (newPassword !== confirmPassword) {
+      return next(apiError.badRequest(MESSEGES.PASSWORD_MISMATCH, "signUp"));
+    }
+
+   
+    const user = await getUserByResetToken(token);
 
     if (!user) {
       return next(apiError.notFound(MESSEGES.USER_NOT_FOUND, "forgotPassword"));
     }
 
-    // Hash the new password
+   
+    
     const hashedPassword = await bcrypt.hash(newPassword, 10);
 
-    // Update user's password
+    
     user.password = hashedPassword;
     user.resetPasswordToken = undefined;
     user.resetPasswordExpires = undefined;
@@ -496,6 +575,9 @@ export const resetPassword = async (req, res,next) => {
     return next(apiError.internal(error, "resetPassword"));
   }
 };
+
+
+// Sign in 
 
 export const signIn = async (req, res, next) => {
   try {
@@ -512,7 +594,7 @@ export const signIn = async (req, res, next) => {
     //   "-__v",
     //   true
     // );
-    const existingUser = await UserModel.findOne({  emailAddress  }).lean();
+    const existingUser = await getUserByConditions({ emailAddress });
 
     if (!existingUser) {
       return next(apiError.badRequest(MESSEGES.USER_DOES_NOT_EXIST, "signin"));
@@ -521,12 +603,11 @@ export const signIn = async (req, res, next) => {
     if (!existingUser?.emailVerified)
       return next(apiError.badRequest(MESSEGES.EMAIL_NOT_VERIFIED, "signin"));
 
-
- 
-    if (existingUser?.accountStatus !=='Active')
+    if (existingUser?.accountStatus !== "Active")
       return next(apiError.badRequest(MESSEGES.ACCOUNT_NOT_ACTIVE, "signin"));
+   
     const match = await bcrypt.compare(password, existingUser.password);
-    // const match = await existingUser?.checkPassword(password);
+   
 
     if (!match)
       return next(apiError.badRequest(MESSEGES.PASSWORD_INVALID, "signin"));
@@ -548,13 +629,23 @@ export const signIn = async (req, res, next) => {
     // }
 
     const token = await generateToken({
-      firstName: existingUser?.firstName,
-      emailAddress: existingUser?.emailAddress,
+      _id: existingUser?._id,
+      email: existingUser?.emailAddress,
+      role: existingUser?.role,
+
+      // username: existingUser?.firstName,
+      // email: existingUser?.emailAddress,
     });
     const refreshToken = await generateRefreshToken({
-      firstName: existingUser?.firstName,
-      emailAddress: existingUser?.emailAddress,
+      _id: existingUser?._id,
+      email: existingUser?.emailAddress, // Ensure the email field is included
+      role: existingUser?.role,
+      // username: existingUser?.firstName,
+      // email: existingUser?.emailAddress,
     });
+    const savedUser = await UserModel.findById(existingUser._id).select(
+      "-password -smsOTP -otpExpires -emailVerified -accountStatus -institutionCode -emailAddressOTP -emailVerificationToken"
+    );
 
     // existingUser.companyDetail = existingUser?.companyId;
 
@@ -563,25 +654,23 @@ export const signIn = async (req, res, next) => {
     // delete existingUser.password;
     // delete existingUser?.rolesId?.id;
 
-    return res
-      .status(201)
-      .send({
-        isSucess: true,
-        message: MESSEGES.SIGNIN_SUCCESSFULL,
-        token,
-        refreshToken,
-        data: { ...existingUser },
-      });
+    return res.status(201).send({
+      isSucess: true,
+      message: MESSEGES.SIGNIN_SUCCESSFULL,
+      token,
+      refreshToken,
+      data: { savedUser },
+    });
   } catch (error) {
     console.log(error);
     return next(apiError.internal(error, "signup"));
   }
 };
 
+
 // *****************************************************END TASK HERE**************************************************************************
 
 export const resendEmailVerify = async (req, res, next) => {
-
   try {
     const validationResult = validateResendEmailVerify(req.body);
 
@@ -610,13 +699,11 @@ export const resendEmailVerify = async (req, res, next) => {
 
     await updateUser({ companyId: company._id, userId: user._id }, next);
 
-    return res
-      .status(201)
-      .send({
-        isSuccess: true,
-        message: MESSEGES.EMAIL_SENT,
-        data: { email: req.body?.email },
-      });
+    return res.status(201).send({
+      isSuccess: true,
+      message: MESSEGES.EMAIL_SENT,
+      data: { email: req.body?.email },
+    });
   } catch (error) {
     console.log(error);
     return next(apiError.internal(error, "signup"));
@@ -822,67 +909,67 @@ export const changePassword = async (req, res, next) => {
   }
 };
 
-export const verifyRefreshToken = async (req, res, next) => {
-  try {
-    const validationResult = validateResetToken(req.body);
-    if (validationResult.error)
-      return next(apiError.badRequest(validationResult?.msg, "changePassword"));
+// export const verifyRefreshToken = async (req, res, next) => {
+//   try {
+//     const validationResult = validateResetToken(req.body);
+//     if (validationResult.error)
+//       return next(apiError.badRequest(validationResult?.msg, "changePassword"));
 
-    const { refreshToken } = req.body;
-    if (!refreshToken) {
-      return next(
-        apiError.badRequest(
-          MESSEGES.AUTHORIZATION_TOKEN_NOT_FOUND,
-          "verifyRefreshToken"
-        )
-      );
-    }
+//     const { refreshToken } = req.body;
+//     if (!refreshToken) {
+//       return next(
+//         apiError.badRequest(
+//           MESSEGES.AUTHORIZATION_TOKEN_NOT_FOUND,
+//           "verifyRefreshToken"
+//         )
+//       );
+//     }
 
-    const decodeRefreshToken = await verifyJwtToken(refreshToken);
+//     const decodeRefreshToken = await verifyJwtToken(refreshToken);
 
-    if (decodeRefreshToken?.exp < Math.floor(Date.now() / 1000)) {
-      return next(
-        apiError.badRequest(
-          MESSEGES.REFRESH_TOKEN_EXPIRED,
-          "verifyRefreshToken"
-        )
-      );
-    }
+//     if (decodeRefreshToken?.exp < Math.floor(Date.now() / 1000)) {
+//       return next(
+//         apiError.badRequest(
+//           MESSEGES.REFRESH_TOKEN_EXPIRED,
+//           "verifyRefreshToken"
+//         )
+//       );
+//     }
 
-    const user = await getUserByConditions({
-      email: decodeRefreshToken?.email,
-    });
+//     const user = await getUserByConditions({
+//       email: decodeRefreshToken?.email,
+//     });
 
-    if (!user) {
-      return next(
-        apiError.badRequest(MESSEGES.USER_DOES_NOT_EXIST, "verifyRefreshToken")
-      );
-    }
+//     if (!user) {
+//       return next(
+//         apiError.badRequest(MESSEGES.USER_DOES_NOT_EXIST, "verifyRefreshToken")
+//       );
+//     }
 
-    const token = await generateToken({
-      username: user?.username,
-      email: user?.email,
-    });
+//     const token = await generateToken({
+//       username: user?.username,
+//       email: user?.email,
+//     });
 
-    return res
-      .status(201)
-      .send({
-        isSuccess: true,
-        message: MESSEGES.NEW_TOKEN_GENERATE_SUCCESS,
-        token,
-      });
-  } catch (error) {
-    console.log(error.message);
-    return next(
-      apiError.badRequest(
-        error?.message === "jwt expired"
-          ? MESSEGES.REFRESH_TOKEN_EXPIRED
-          : MESSEGES.TOKEN_NOT_VERIFIED,
-        "verifyRefreshToken"
-      )
-    );
-  }
-};
+//     return res
+//       .status(201)
+//       .send({
+//         isSuccess: true,
+//         message: MESSEGES.NEW_TOKEN_GENERATE_SUCCESS,
+//         token,
+//       });
+//   } catch (error) {
+//     console.log(error.message);
+//     return next(
+//       apiError.badRequest(
+//         error?.message === "jwt expired"
+//           ? MESSEGES.REFRESH_TOKEN_EXPIRED
+//           : MESSEGES.TOKEN_NOT_VERIFIED,
+//         "verifyRefreshToken"
+//       )
+//     );
+//   }
+// };
 
 export const createCheckoutSession = async (req, res, next) => {
   try {
@@ -899,13 +986,11 @@ export const createCheckoutSession = async (req, res, next) => {
       customer_email: req.user.email,
     });
 
-    return res
-      .status(201)
-      .send({
-        isSuccess: true,
-        message: MESSEGES.STRIPE_PAYMENT_SUCCESS,
-        sessionURL,
-      });
+    return res.status(201).send({
+      isSuccess: true,
+      message: MESSEGES.STRIPE_PAYMENT_SUCCESS,
+      sessionURL,
+    });
   } catch (error) {
     console.log(error, "createCheckoutSession");
     return next(apiError.internal(error, "createCheckoutSession"));
@@ -922,13 +1007,11 @@ export const createPortalSession = async (req, res, next) => {
 
     const portalURL = await portalSession(req?.body?.customerId);
 
-    return res
-      .status(201)
-      .send({
-        isSuccess: true,
-        message: MESSEGES.STRIPE_PAYMENT_SUCCESS,
-        portalURL,
-      });
+    return res.status(201).send({
+      isSuccess: true,
+      message: MESSEGES.STRIPE_PAYMENT_SUCCESS,
+      portalURL,
+    });
   } catch (error) {
     return next(apiError.internal(error, "createPortalSession"));
   }
@@ -1000,13 +1083,11 @@ export const subscriptions = async (req, res, next) => {
       company.status = true;
       await company.save();
 
-      return res
-        .status(201)
-        .send({
-          isSuccess: true,
-          message: MESSEGES.SUBSCRIPTION_CREATED_SUCCESS,
-          subscription,
-        });
+      return res.status(201).send({
+        isSuccess: true,
+        message: MESSEGES.SUBSCRIPTION_CREATED_SUCCESS,
+        subscription,
+      });
     } else if (req?.body?.type === "customer.subscription.deleted") {
       const subscription = await getSubscriptionByConditions({
         companyId: company._id,
@@ -1023,12 +1104,10 @@ export const subscriptions = async (req, res, next) => {
       await subscription.save();
       await company.save();
 
-      return res
-        .status(201)
-        .send({
-          isSuccess: true,
-          message: MESSEGES.SUBSCRIPTION_CREATED_FAILED,
-        });
+      return res.status(201).send({
+        isSuccess: true,
+        message: MESSEGES.SUBSCRIPTION_CREATED_FAILED,
+      });
     }
   } catch (error) {
     console.log(error, "subscriptions");
@@ -1076,26 +1155,22 @@ export const companySubscription = async (req, res, next) => {
       });
       company.status = true;
       await company.save();
-      return res
-        .status(201)
-        .send({
-          isSuccess: true,
-          data: company,
-          messsage: MESSEGES.COMPANY_DATA_CREATED,
-        });
+      return res.status(201).send({
+        isSuccess: true,
+        data: company,
+        messsage: MESSEGES.COMPANY_DATA_CREATED,
+      });
     } else if (stripeUserData?.status === "active") {
       company.status = true;
       subscription.status = true;
       await company.save();
       await subscription.save();
 
-      return res
-        .status(201)
-        .send({
-          isSuccess: true,
-          data: company,
-          message: MESSEGES.COMPANY_DATA_UPDATED,
-        });
+      return res.status(201).send({
+        isSuccess: true,
+        data: company,
+        message: MESSEGES.COMPANY_DATA_UPDATED,
+      });
     }
   } catch (error) {
     console.log(error, "createPortalSession");
@@ -1154,13 +1229,11 @@ export const teamSignUp = async (req, res, next) => {
       next
     );
 
-    return res
-      .status(201)
-      .send({
-        isSuccess: true,
-        message: MESSEGES.EMAIL_SENT,
-        data: { email: req.body?.email },
-      });
+    return res.status(201).send({
+      isSuccess: true,
+      message: MESSEGES.EMAIL_SENT,
+      data: { email: req.body?.email },
+    });
   } catch (error) {
     console.log(error);
     return next(apiError.internal(error, "signup"));
@@ -1281,13 +1354,11 @@ export const updateUserRoles = async (req, res, next) => {
       );
     }
 
-    return res
-      .status(201)
-      .send({
-        isSuccess: true,
-        message: MESSEGES.ROLES_UPDATED_SUCCESS,
-        data: { email: req.body?.email },
-      });
+    return res.status(201).send({
+      isSuccess: true,
+      message: MESSEGES.ROLES_UPDATED_SUCCESS,
+      data: { email: req.body?.email },
+    });
   } catch (error) {
     console.log(error);
     return next(apiError.internal(error, "signup"));
@@ -1336,13 +1407,11 @@ export const deleteUserRoles = async (req, res, next) => {
       );
     }
 
-    return res
-      .status(201)
-      .send({
-        isSuccess: true,
-        message: MESSEGES.ROLE_DELETE_SUCCESS,
-        data: {},
-      });
+    return res.status(201).send({
+      isSuccess: true,
+      message: MESSEGES.ROLE_DELETE_SUCCESS,
+      data: {},
+    });
   } catch (error) {
     console.log(error);
     return next(apiError.internal(error, "signup"));
@@ -1389,13 +1458,11 @@ export const companyUserStatus = async (req, res, next) => {
       );
     }
 
-    return res
-      .status(201)
-      .send({
-        isSuccess: true,
-        message: MESSEGES.USER_STATUS_UPDATED,
-        data: { email: user.email },
-      });
+    return res.status(201).send({
+      isSuccess: true,
+      message: MESSEGES.USER_STATUS_UPDATED,
+      data: { email: user.email },
+    });
   } catch (error) {
     console.log(error);
     return next(apiError.internal(error, "signup"));
@@ -1448,13 +1515,11 @@ export const deleteCompanyUser = async (req, res, next) => {
       );
     }
 
-    return res
-      .status(201)
-      .send({
-        isSuccess: true,
-        message: MESSEGES.USER_DELETED_SUCCESSFULL,
-        data: { id: user._id },
-      });
+    return res.status(201).send({
+      isSuccess: true,
+      message: MESSEGES.USER_DELETED_SUCCESSFULL,
+      data: { id: user._id },
+    });
   } catch (error) {
     console.log(error);
     return next(apiError.internal(error, "deleteCompanyUser"));
@@ -1597,12 +1662,10 @@ export const stripeCustomerDetailsUpdate = async (req, res, next) => {
       },
     });
 
-    return res
-      .status(201)
-      .send({
-        isSuccess: true,
-        message: MESSEGES.STIPE_CUSTOMER_UPDATE_SUCCESS,
-      });
+    return res.status(201).send({
+      isSuccess: true,
+      message: MESSEGES.STIPE_CUSTOMER_UPDATE_SUCCESS,
+    });
   } catch (error) {
     console.log(error.message);
     return next(apiError.internal(error?.message, "emailVerificationResend"));
@@ -1613,8 +1676,8 @@ export default {
   signIn,
   // Hamza
   signUp,
-  reSendEmail,
-  reSendSms,
+  reSendEmailOTP,
+  reSendSmsOTP,
   verifySmsOtp,
   verifyEmailOtp,
   CompleteProfile,
@@ -1631,7 +1694,7 @@ export default {
   verifyToken,
   // resetPassword,
   changePassword,
-  verifyRefreshToken,
+  // verifyRefreshToken,
   createCheckoutSession,
   createPortalSession,
   subscriptions,

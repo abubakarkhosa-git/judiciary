@@ -8,7 +8,7 @@ const Messages = {
   FUll_NAME_INVALID: "Hmm, the full name you entered seems to be invalid. Please provide your complete name.",
   PASSWORD_INVALID: "Uh-oh! The password you entered is invalid. Please try again.",
   PASSWORD_WEEK: "Oh no! Your password is weak. Please choose a stronger one for better security.",
-  USER_ALREADY_EXIST_MESSAGE: "Oh dear! It seems like this user email or username already exists. Please try a different one.",
+  USER_ALREADY_EXIST_MESSAGE: "Oh dear! It seems like this user email or phone number already exists. Please try a different one.",
   USERNAME_PASSWROD_MUST_MESSAGE: "Hey there! Both username and password are required fields. Please provide them.",
   USERNAME_INVALID: "Oops! The username you entered is invalid. Please try again.",
   EMAIL_SUCCESFULLY_SENT: "Great news! Your email has been sent successfully.",
@@ -22,7 +22,6 @@ const Messages = {
   CARD_NO_ALREADY_EXIST_MESSAGE: "Oh no! It looks like this card number already exists. Please use a different one.",
   CARD_SUCCESFULLY_ADDED_MESSAGE: "Congratulations! Your card has been successfully added.",
   PASSWORD_MISMATCH: "Oh dear! The new password and confirm password must match. Please try again.",
-  PASSWORD_UPDATED: "Success! Your password has been changed successfully.",
   OLD_PASSWORD_INVALID: "Oops! The old password you entered is invalid. Please try again.",
   ALREADY_USED_PASSWORD: "Sorry, but you have already used this password. Please choose a new one.",
   NOT_AUTORIZED: "Oops! You are not authorized to perform this action. Please contact support for assistance.",
@@ -85,22 +84,36 @@ RESEND_EMAIL:"An Email OTP has been sent successfully to your registered email a
 RESEND_SMS:"An SMS OTP has been resent successfully to your registered phone number",
 USER_VERIFIED: "User verified successfully.",
 SMS_OTP_VERIFIED_Email_OTP_SENT:"SMS OTP verified successfully. An email OTP has been sent to your registered email address.",
-EMAIL_VARIFIED:'Email verified successfully.Now Complete Your Profile',
+EMAIL_VARIFIED:'Email verified successfully.Now Please Complete Your Profile',
+EMAIL_VERIFICATION_MAIL: "Please verify your email to activate your account. Check your inbox for the verification link.",
 EMAIL_ALREADY_VERIFIED:'Email already verified',
 PASSWOED_RESET:'Password reset email sent successfully',
 PASSWORD_FORGOT:"Password Reset successfully",
+EMAIL_VARIFICATION_COMPLETE:'Email verified successfully.Now You Can Signin',
 COMPLETE_PROFILE: "Profile completed successfully. Please verify your email.",
+PASSWORD_UPDATED: "Success! Your password has been changed successfully.",
+
 
 //ERROR MESSAGE
-VALID_ADDRESS:"Please Send Valid Number of Address's",
+INVALID_ADDRESS:"Please Send Valid Number of Address's",
 USER_NOT_FOUND:"Error: No user found with the provided information. Please check and try again.",
 PASSWORD_MISMATCH: "Oh dear! The new password and confirm password must match. Please try again.",
 INVALID_OTP: "Oops! The OTP you entered is invalid or expired. Please double-check and try again.",
 EMAIL_VERIFICATION_FAILED: 'Account email verification failed',
 EMAIL_INVALID: 'Email is Invalid!',
 USERID_INVALID:"Invalid user ID forma",
-USER_ALREADY_VERIFIED:"Your SMS is already Varified",
-DUPLICATE_ADDRESS_TYPE:"Duplicate Address's is not Allowed"
+USER_ALREADY_VERIFIED:"Your account is already verified. Thank you!",
+DUPLICATE_ADDRESS_TYPE:"Duplicate Address's is not Allowed",
+// From
+FORM_DELETED: "We apologize, but the form you are attempting to access is no longer available.",
+FORM_NOT_FOUND: "The requested form could not be found.",
+INVALID_FORM_SECTION: "The specified form section is invalid.",
+ACCESS_DENIED: "You do not have permission to access this resource.",
+FEEDBACK_ADDED: "Your feedback has been successfully submitted.",
+INVALID_STATUS: "The provided status is invalid.",
+FORM_STATUS: "The form status has been successfully updated.",
+INVALID_FORMID: "The form ID format is invalid."
 };
+
 
 export default Messages

@@ -138,7 +138,7 @@ const personalIdInfoSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  shortJobTitle: { type: String, required: true },
+  shortJobTitle: { type: String },
   businessPhone: { type: Number, required: true },
   nationality: { type: String, required: true },
   personalIdType: {
@@ -163,6 +163,7 @@ const documentSchema = new mongoose.Schema({
 });
 
 const userSchema = new mongoose.Schema({
+
   firstName: { type: String, required: true },
   lastName: { type: String },
   emailAddress: { type: String, required: true, unique: true },
@@ -192,8 +193,10 @@ const userSchema = new mongoose.Schema({
   },
   // ***********************************************
   emailVerificationToken: { type: String },
+  emailVerificationTokenExpiry:{type:String},
+  
   emailVerified: { type: Boolean, default: false },
-  accountStatus: { type: String, enum: ['PendingVerification', 'PendingAdminReview', 'Active', 'Suspended'], default: 'PendingVerification' },
+  accountStatus: { type: String, enum: ['PendingVerification', 'Active', 'Suspended'], default: 'PendingVerification' },
   resetPasswordToken: { type: String },
   resetPasswordExpires: { type: Date },
   // ***********************************************
@@ -202,6 +205,13 @@ const userSchema = new mongoose.Schema({
   documents: [documentSchema],
   institutionDetails: { type: mongoose.Schema.Types.Mixed, default: null },
   institutionCode: { type: String }, // Add institution code
+  
+  // Different Roles for the User:-
+  role: {
+    type: String,
+    enum: ["User", "Admin"],
+    default: "User"
+  }
 });
 
 const institutionDetailSchema = new mongoose.Schema({

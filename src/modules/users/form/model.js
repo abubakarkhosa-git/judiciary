@@ -1,162 +1,162 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
-
+// Define sub-schema for Address
 const addressSchema = new mongoose.Schema({
-  addressLine1: { type: String, required: true },
-  island: String,
-  city: { type: String, required: true },
-  country: { type: String, required: true },
+  addressLine1: { type: String },
+  island: { type: String },
+  city: { type: String },
+  country: { type: String },
 });
 
-
+// Define sub-schema for Executor Notice
 const executorNoticeSchema = new mongoose.Schema({
   nameOfExecutor: {
-    firstName: { type: String, required: true },
-    lastName: { type: String, required: true },
+    firstName: { type: String },
+    lastName: { type: String },
   },
-  noticeDate: { type: Date, required: true },
-  executorDied: {
-    type: Boolean,
-    default: false,
-  },
-  detailsOfExecutorDied: [{
-    nameOfExecutor: {
-      firstName: { type: String, required: true },
-      lastName: { type: String, required: true },
-    },
-  }],
+  noticeDate: Date,
 });
 
+// Define sub-schema for Feedback
+const feedbackSchema = new mongoose.Schema({
+  title: { type: String },
+  description: { type: String },
+});
 
+// Define main form schema
 const formSchema = new mongoose.Schema({
+  formType: { type: String },
+  probateRegistry: { type: String },
 
-  formType: { type: String, 
-    required: true
- },
-  probateRegistry: { type: String, 
-    required: true
- },
-
-  // THE PETITION
-  firstName: { type: String,
-     required: true
-     },
-  lastName: { type: String, 
-    required: true
- },
-  deceasedGender: {
-    type: String,
-    enum: ['Male', 'Female'],
-    required: true,
-  },
-  deceasedAddress: { type: addressSchema, 
-    required: true
- },
-  natureOfGrant: {
-    type: Number,
-    enum: [0, 1, 2, 3], 
-    required: true,
+  petition: {
+    firstName: { type: String },
+    lastName: { type: String },
+    deceasedGender: {
+      type: String,
+      enum: ["Male", "Female"],
+    },
+    deceasedAddress: addressSchema,
+    natureOfGrant: {
+      type: Number,
+      enum: [0, 1, 2, 3],
+    },
+    feedback: feedbackSchema,
   },
 
-  // OATH OF AN EXECUTOR
-  noOfApplicant: {
-    type: Number,
-    max: 4,
-    required: true,
-  },
-  applicants: [{
-    firstName: { type: String, required: true },
-    lastName: { type: String, required: true },
-    address: { type: addressSchema, required: true },
-    occupation: { type: String, required: true },
-    codicil: { type: Boolean, required: true },
-    deathOfDeceased: { type: Date, required: true },
-    placeOfDeath: { type: addressSchema, required: true },
+  oathOfExecutor: {
+    noOfApplicant: {
+      type: Number,
+      max: 4,
+    },
+    applicants: [
+      {
+        firstName: { type: String },
+        lastName: { type: String },
+        address: addressSchema,
+        occupation: { type: String },
+      },
+    ],
+    //codicil
+    codicil: Boolean,
+    deathOfDeceased: Date,
+    placeOfDeath: addressSchema,
     deceasedDomicile: {
-      city: { type: String, required: true },
-      country: { type: String, required: true },
+      city: { type: String },
+      country: { type: String },
     },
     deceasedProperty: {
-      type: String,},
-      descriptionOfProperty: {
-        type: String
-      },
+      type: Boolean,
+      descriptionOfProperty: { type: String },
+    },
+    chooseOption: {
+      type: Number,
+      enum: [1, 2, 3, 4, 5],
+    },
     noticeToExecutor: {
-      type: Boolean, },
+      type: Boolean,
       numberOfExecutorsNotified: {
         type: Number,
         executorDetails: [executorNoticeSchema],
       },
-   
-  }],
-
-  // EXECUTOR RENOUNCED
-  executorRenounced: {
-    optionType: Boolean,
-    executorNames: [{
-      firstName: { type: String, 
-        required: true
-     },
-      lastName: { type: String,
-         required: true
-     },
-    }],
-  },
-  stateOfValue: {
-    written: { type: String,
-         required: true 
+    },
+    executorDied: {
+      type: Boolean,
+      default: false,
+    },
+    noOfExecutorDied: {
+      type: Number,
+      max: 4,
+    },
+    detailsOfExecutorDied: [
+      {
+        nameOfExecutor: {
+          firstName: { type: String },
+          lastName: { type: String },
         },
-    numerical: { type: Number,
-         required: true 
+      },
+    ],
+
+    executorRenounced: {
+      isExecutorRenounced: Boolean,
+      numberOfexecutorRenounced: { type: Number },
+      executorNames: [
+        {
+          firstName: { type: String },
+          lastName: { type: String },
         },
+      ],
+    },
+    valueOfPersonalDetail: {
+      written: { type: String },
+      numerical: Number,
+    },
+    feedback: feedbackSchema,
   },
 
-  // AFFIDAVIT OF ATTESTING
   affidavitOfAttesting: {
     nameOfWitness: {
-      firstName: { type: String,
-         required: true
-         },
-      lastName: { type: String,
-         required: true 
-        },
+      firstName: { type: String },
+      lastName: { type: String },
     },
-    address: { type: addressSchema, required: true },
-    occupation: { type: String,
-        required: true
-         },
+    address: addressSchema,
+    occupation: { type: String },
     affiantGender: {
       type: String,
-      enum: ['Male', 'Female'],
-     required: true,
+      enum: ["Male", "Female"],
     },
-    documentAffiantWitness: { type: String,
-        required: true 
-        },
-    dateOfWill: { type: Date,
-        required: true
-         },
+    documentAffiantWitness: String,
+    dateOfWill: Date,
     OtherNameOfWitness: {
-      firstName: { type: String,
-         required: true 
+      firstName: { type: String },
+      lastName: { type: String },
     },
-      lastName: { type: String, 
-         required: true
-     },
-    },
+    feedback: feedbackSchema,
   },
 
-  // UPLOAD DOCUMENT
-  uploadDoc: { type: String, 
-    // required: true 
-},
-isDisable: {
-  type: Boolean,
-  default: false
-}
-
+  uploadDoc: {
+    uploadDoc: { type: String },
+    feedback: feedbackSchema,
+  },
+  isDisable: {
+    type: Boolean,
+    default: false,
+  },
+  formStatus: {
+    type: String,
+    enum: ["Unknown", "Approved", "Rejected"],
+    default: "Unknown",
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now,
+  },
+  user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User", // Assuming 'User' is your user model
+    required: true,
+  },
 });
 
-const Form = mongoose.model('Form', formSchema);
+const Form = mongoose.model("Form", formSchema);
 
 export default Form;
