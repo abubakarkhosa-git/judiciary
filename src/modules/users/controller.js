@@ -218,30 +218,29 @@ export const verifyEmailOtp = async (req, res, next) => {
 
     const { userId, emailAddressOTP } = req.body;
 
-    // Fetch user by ID
     const user = await getUserById(userId);
     if (!user) {
       return next(apiError.notFound(MESSEGES.USER_NOT_FOUND, "verifyEmailOTP"));
     }
 
-    // Check if the user is already verified
+   
+    
     if (!user.emailAddressOTP) {
       return next(apiError.badRequest(MESSEGES.USER_ALREADY_VERIFIED, "verifyEmailOTP"));
     }
 
-    // Validate email OTP and expiration time
+ 
     if (user.emailAddressOTP !== emailAddressOTP || user.otpExpires < Date.now()) {
       return next(apiError.badRequest(MESSEGES.INVALID_OTP, "verifyEmailOTP"));
     }
 
-    // OTP is correct, nullify the OTP fields
     await updateUser(userId, {
       emailAddressOTP: null,
       smsOTP: null,
       otpExpires: null,
     });
 
-    // Respond to the client
+ 
     return res.status(200).send({
       isSuccess: true,
       message: MESSEGES.EMAIL_VARIFIED,
