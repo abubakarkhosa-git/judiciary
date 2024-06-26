@@ -1,5 +1,5 @@
-import { PaymentHistory, PaymentMethod } from '../model/paymentModel';
-import { paymentHistorySchema, paymentMethodSchema } from '../validation/paymentValidation';
+import { PaymentHistory, PaymentMethod } from './model.js';
+import { paymentHistorySchema, paymentMethodSchema } from './validation.js';
 
 export const createPaymentMethod = async (req, res) => {
   const { error } = paymentMethodSchema.validate(req.body);
