@@ -1,11 +1,11 @@
+import cors from 'cors';
 import dotenv from 'dotenv';
 import express from 'express';
-import cors from 'cors';
 // import routes from './routes';
 import { connect } from './config/index.js'; // database connectivity
-import routes from './routes/index.js'
-import { apiError, apiErrorHandler } from './utils/index.js'
 import { compressionMiddleware } from './middleware/index.js';
+import routes from './routes/index.js';
+import { apiError, apiErrorHandler } from './utils/index.js';
 
 const app = express();
 const port = process.env.PORT || 4000;

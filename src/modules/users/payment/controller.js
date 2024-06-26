@@ -78,7 +78,6 @@ export const getPaymentHistory = async (req, res) => {
 
 
 
-
 // import { PaymentHistory, PaymentMethod } from './model.js';
 // import { paymentHistorySchema, paymentMethodSchema } from './validation.js';
 
