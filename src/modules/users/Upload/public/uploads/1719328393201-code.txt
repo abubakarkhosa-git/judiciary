@@ -1,0 +1,271 @@
+import { useState, useCallback, useEffect } from 'react';
+import { Controller, useFormContext, useFieldArray } from 'react-hook-form';
+import { Input, ActionIcon, Button, Text } from 'rizzui';
+import cn from '@/utils/class-names';
+import TrashIcon from '@/components/icons/trash';
+import { PiPlusBold } from 'react-icons/pi';
+import FormGroup from '@/app/shared/form-group';
+import dynamic from 'next/dynamic';
+import SelectLoader from '@/components/loader/select-loader';
+import { getMakeDumpData } from '@/apis/vehilcle';
+import toast from 'react-hot-toast';
+import { useParams } from 'next/navigation';
+import {
+  addItems,
+  carModel,
+  typeOption,
+} from '@/app/shared/vehicles/addSparePartsForm/form-utils';
+
+const Select = dynamic(() => import('rizzui').then((mod) => mod.Select), {
+  ssr: false,
+  loading: () => <SelectLoader />,
+});
+
+interface VehicleInfoProps {
+  className?: string;
+  sparePartsByIdData?: any;
+}
+
+type CarMake = keyof typeof carModel;
+
+export default function VehicleInfo({
+  className,
+  sparePartsByIdData,
+}: VehicleInfoProps) {
+  const { make, model, variant } = sparePartsByIdData;
+  const [selectedMake, setSelectedMake] = useState<CarMake>('');
+  const [selectedModel, setSelectedModel] = useState<CarMake>('');
+  const [isMakeData, setIsMakeData] = useState<any>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [defaultMake, setDefaultMake] = useState(null);
+  const [defaultModel, setDefaultModel] = useState(null);
+  const [defaultVariant, setDefaultVariant] = useState(null);
+
+  const { register, control, formState: { errors } } = useFormContext();
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: 'addItems',
+  });
+
+  const addCustomField = useCallback(() => append([...addItems]), [append]);
+
+  const handleMakeSelection = useCallback((selectedMake: CarMake) => {
+    setSelectedMake(selectedMake);
+  }, []);
+
+  const handleModelSelection = useCallback((selectedModel: CarMake) => {
+    setSelectedModel(selectedModel);
+  }, []);
+
+  const slug = useParams();
+  const paramId = slug?.slug;
+
+  useEffect(() => {
+    if (sparePartsByIdData?.make) {
+      setDefaultMake(sparePartsByIdData?.make?._id);
+      handleMakeSelection(sparePartsByIdData?.make?._id);
+    }
+    if (sparePartsByIdData?.model) {
+      setDefaultModel(sparePartsByIdData?.model?._id);
+      handleModelSelection(sparePartsByIdData?.model?._id);
+    }
+    if (sparePartsByIdData?.variant) {
+      setDefaultVariant(sparePartsByIdData?.variant?._id);
+    }
+  }, [sparePartsByIdData, handleMakeSelection, handleModelSelection]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const response = await getMakeDumpData();
+        setIsMakeData(response?.data);
+      } catch (error) {
+        toast(<Text>Some Error occurred</Text>);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  const makeVehicleOptions = isMakeData?.map((make: any) => ({
+    label: make?.name,
+    value: make?._id,
+  })) || [];
+
+  const modelOptions = selectedMake
+    ? isMakeData
+        ?.find((make: any) => make?._id === selectedMake)
+        ?.models?.map((data: any) => ({ label: data?.name, value: data?._id }))
+    : [];
+
+  const variantsData = selectedMake && selectedModel
+    ? isMakeData
+        ?.find((make: any) => make._id === selectedMake)
+        ?.models.find((model: any) => model._id === selectedModel)
+        ?.variants?.map((data: any) => ({
+          label: data?.name,
+          value: data?._id,
+        })) || []
+    : [];
+
+  return (
+    <FormGroup
+      title="Spare Part Info"
+      description="Edit your vehicle Parts information here"
+      className={cn(className)}
+    >
+      <Controller
+        name="vehiclePartsType"
+        control={control}
+        render={({ field: { onChange, value } }) => (
+          <Select
+            dropdownClassName="!z-0"
+            options={typeOption}
+            value={value}
+            onChange={onChange}
+            label="Vehicle Parts type"
+            error={errors?.vehiclePartsType?.message as string}
+            getOptionValue={(option) => option.value}
+            placeholder={typeOption[0].label}
+          />
+        )}
+      />
+      <Input
+        label="Part Type (optional)"
+        placeholder="Enter Part Type"
+        {...register('title')}
+        error={errors?.title?.message as string}
+        type="text"
+      />
+      <Controller
+        name="make"
+        control={control}
+        defaultValue={defaultMake}
+        render={({ field: { onChange, value } }) => (
+          <Select
+            options={makeVehicleOptions}
+            value={value || defaultMake}
+            onChange={(selectedMake: any) => {
+              onChange(selectedMake);
+              handleMakeSelection(selectedMake);
+            }}
+            label="Make"
+            error={errors?.make?.message as string}
+            getOptionValue={(option: any) => option?.value}
+            displayValue={(selected: any) => {
+              const make = makeVehicleOptions.find(
+                (item: any) => item.value == selected
+              );
+              return make?.label ? make?.label : 'Select Make';
+            }}
+            placeholder="Select Make"
+          />
+        )}
+      />
+      <Controller
+        name="model"
+        control={control}
+        defaultValue={defaultModel}
+        render={({ field: { onChange, value } }) => (
+          <Select
+            options={modelOptions}
+            value={value || defaultModel}
+            onChange={(selectedModel: any) => {
+              onChange(selectedModel);
+              handleModelSelection(selectedModel);
+            }}
+            label="Model"
+            error={errors?.model?.message as string}
+            getOptionValue={(option) => option.value}
+            displayValue={(selected: any) => {
+              const model = modelOptions.find(
+                (item: any) => item.value == selected
+              );
+              return model?.label ? model?.label : 'Select Model';
+            }}
+            placeholder="Select Model"
+          />
+        )}
+      />
+      <Controller
+        name="variant"
+        control={control}
+        defaultValue={defaultVariant}
+        render={({ field: { onChange, value } }) => (
+          <Select
+            options={variantsData}
+            value={value || defaultVariant}
+            onChange={onChange}
+            label="Variant"
+            error={errors?.variant?.message as string}
+            getOptionValue={(option) => option.value}
+            displayValue={(selected: any) => {
+              const variantName = variantsData.find(
+                (item: any) => item.value == selected
+              );
+              return variantName?.label
+                ? variantName.label
+                : 'Select variant';
+            }}
+            placeholder="Select variant"
+          />
+        )}
+      />
+      <Input
+        label="Quantity (optional)"
+        placeholder=" Enter quantity"
+        {...register('quantity')}
+        error={errors?.quantity?.message as string}
+        type="text"
+      />
+      <Input
+        label="Price (optional)"
+        placeholder="Enter Price"
+        {...register('price')}
+        error={errors?.price?.message as string}
+        type="number"
+      />
+      {fields.map((item, index) => (
+        <div key={item.id} className="col-span-full flex gap-4 xl:gap-7">
+          <Input
+            label="Part Type"
+            placeholder="Enter Part Type"
+            {...register(`addItems.${index}.partType`)}
+            type="text"
+          />
+          <Input
+            label="Quantity"
+            placeholder=" Enter quantity"
+            {...register(`addItems.${index}.quantity`)}
+            type="text"
+          />
+          <Input
+            label="Price"
+            placeholder="Enter Price"
+            {...register(`addItems.${index}.price`)}
+            type="number"
+          />
+          {fields.length > 1 && (
+            <ActionIcon
+              onClick={() => remove(index)}
+              variant="flat"
+              className="mt-7 shrink-0"
+            >
+              <TrashIcon className="h-4 w-4" />
+            </ActionIcon>
+          )}
+        </div>
+      ))}
+      <Button
+        onClick={addCustomField}
+        variant="outline"
+        className="col-span-full ml-auto w-auto"
+      >
+        <PiPlusBold className="me-2 h-4 w-4" />
+        Add Item
+      </Button>
+    </FormGroup>
+  );
+}
