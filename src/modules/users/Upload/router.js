@@ -4,6 +4,7 @@ import multer from 'multer';
 import { fileURLToPath } from 'url';
 import path, { dirname } from 'path';
 import controller from './controller.js';
+import { isAuthorized } from '../../../middleware/index.js'
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -19,7 +20,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage: storage });
 const router = express.Router();
-
+router.use(isAuthorized)
 router
   .post('/single', upload.single('file'), controller.uploadSingle)
   .post('/multiple', upload.array('files', 10), controller.uploadMultiple)

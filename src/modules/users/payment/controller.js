@@ -1,49 +1,55 @@
 
-import paymentService from './service.js';
+import {getPaymentMethodById,createPaymentHistory,createPaymentMethod,getPaymentHistoryById} from './service.js';
 import { paymentHistorySchema, paymentMethodSchema } from './validation.js';
 
-export const createPaymentMethod = async (req, res) => {
+ const createPaymentsMethod = async (req, res) => {
   const { error } = paymentMethodSchema.validate(req.body);
   if (error) return res.status(400).json({ message: error.details[0].message });
 
   try {
-    const paymentMethod = await paymentService.createPaymentMethod(req.body);
+    const paymentMethod = await createPaymentMethod(req.body);
     res.status(201).json(paymentMethod);
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
 };
 
-export const getPaymentMethod = async (req, res) => {
+ const getPaymentsMethod = async (req, res) => {
   try {
-    const paymentMethod = await paymentService.getPaymentMethodById(req.params.id);
+    const paymentMethod = await getPaymentMethodById(req.params.id);
     res.status(200).json(paymentMethod);
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
 };
 
-export const createPaymentHistory = async (req, res) => {
+ const createPaymentsHistory = async (req, res) => {
   const { error } = paymentHistorySchema.validate(req.body);
   if (error) return res.status(400).json({ message: error.details[0].message });
 
   try {
-    const paymentHistory = await paymentService.createPaymentHistory(req.body);
+    const paymentHistory = await createPaymentHistory(req.body);
     res.status(201).json(paymentHistory);
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
 };
 
-export const getPaymentHistory = async (req, res) => {
+ const getPaymentsHistory = async (req, res) => {
   try {
-    const paymentHistory = await paymentService.getPaymentHistoryById(req.params.id);
+    const paymentHistory = await getPaymentHistoryById(req.params.id);
     res.status(200).json(paymentHistory);
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
 };
 
+export default {
+  createPaymentsMethod,
+  getPaymentsMethod,
+  createPaymentsHistory,
+  getPaymentsHistory,
+}
 
 
 

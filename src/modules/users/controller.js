@@ -2,10 +2,8 @@ import { nanoid } from "nanoid";
 import mongoose from "mongoose";
 import { UserModel } from "./model.js";
 import bcrypt from "bcrypt";
-import {
- 
+import { 
   validateSignInInputs,
-  
   validateResetPassword,
   validateChangePassword,
   validateResetPass,
@@ -35,15 +33,10 @@ import {
   createUser,
   getUserByConditions,
   updateUser,
-
   getAllUsersByConditionsByRole,
   countUsersByCondition,
   updateUserByCondition,
   deleteUserById,
-
-
-  
- 
   getUserById,
   getUserByResetToken,
   updatePassword,

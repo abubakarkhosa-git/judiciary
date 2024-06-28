@@ -112,8 +112,13 @@ ACCESS_DENIED: "You do not have permission to access this resource.",
 FEEDBACK_ADDED: "Your feedback has been successfully submitted.",
 INVALID_STATUS: "The provided status is invalid.",
 FORM_STATUS: "The form status has been successfully updated.",
-INVALID_FORMID: "The form ID format is invalid."
+INVALID_FORMID: " The requested form could not be found.",
+// Document 
+DOCUMENT_DELETED:"Documents Deleted successfully",
+DOCUMENT_NOT_FOUND:"The requested Document could not be found.",
+NO_FILEUPLOAD:"No file uploaded."
 };
+
 
 
 export default Messages
