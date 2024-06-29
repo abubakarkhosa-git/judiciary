@@ -1,4 +1,4 @@
-import { InstitutionDetail, UserModel } from './model.js'
+import {  UserModel } from './model.js'
 import { apiError } from '../../utils/index.js'
 import { MESSEGES } from '../../constants/index.js'
 import bcrypt from "bcrypt";
@@ -32,19 +32,19 @@ export const updatePassword = async (userId, newPassword) => {
   });
 };
 
-export const saveInstitutionDetails = async (userId, institutionCode, userType) => {
-  if (userType !== "Institution") {
-    throw new Error("User type must be Institution to save institution details");
-  }
+// export const saveInstitutionDetails = async (userId, institutionCode, userType) => {
+//   if (userType !== "Institution") {
+//     throw new Error("User type must be Institution to save institution details");
+//   }
 
-  const institutionDetail = new InstitutionDetail({
-    userId,
-    institutionCode,
-    userType,
-  });
+//   const institutionDetail = new InstitutionDetail({
+//     userId,
+//     institutionCode,
+//     userType,
+//   });
 
-  await institutionDetail.save();
-};
+//   await institutionDetail.save();
+// };
 export const createUser = async (
   data,
   next

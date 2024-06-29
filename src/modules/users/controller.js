@@ -1,5 +1,6 @@
 import { nanoid } from "nanoid";
 import mongoose from "mongoose";
+import  jwt from "jsonwebtoken";
 import { UserModel } from "./model.js";
 import bcrypt from "bcrypt";
 import { 
@@ -7,6 +8,7 @@ import {
   validateResetPassword,
   validateChangePassword,
   validateResetPass,
+ validateResetToken,
   validateCheckoutSession,
   validatePortalSession,
   validateResendEmailVerify,
@@ -40,7 +42,7 @@ import {
   getUserById,
   getUserByResetToken,
   updatePassword,
-  saveInstitutionDetails,
+
 } from "./services.js";
 
 import {
@@ -48,6 +50,7 @@ import {
   generateToken,
   generateRefreshToken,
   generateUniqueUsername,
+  verifyJwtToken,
   generateEmailVerificationToken,
   portalSession,
   getStripeOrderDetails,
@@ -76,7 +79,7 @@ import {
 } from "./roles-permissions/service.js";
 
 import { v4 as uuidv4 } from "uuid";
-import { generateOtp, sendForgotPassEmail, sendOtpEmail, sendVerifyEmail } from "../../utils/nodeMail.js";
+import { generateOtp, sendForgotPassEmail, sendOtpEmail, sendVerifyEmail } from "../../utils/index.js";
 
 // Make instance of the User Signup
 
@@ -93,7 +96,7 @@ export const signUp = async (req, res, next) => {
       password,
       confirmPassword,
       userType,
-      institutionDetails,
+      // institutionDetails,
     } = req.body;
 
     if (password !== confirmPassword) {
@@ -125,14 +128,15 @@ export const signUp = async (req, res, next) => {
       userType,
       smsOTP,
       otpExpires,
-      institutionDetails: userType === "Institution" ? institutionDetails : null,
-      institutionCode: userType === "Institution" ? uuidv4() : null,
+      userType
+      // institutionDetails: userType === "Institution" ? institutionDetails : null,
+      // institutionCode: userType === "Institution" ? uuidv4() : null,
     };
 
     const user = await createUser(userData, next);
-    if (userType === "Institution") {
-    await saveInstitutionDetails(user._id,user.institutionCode,userType)
-    }
+    // if (userType === "Institution") {
+    // await saveInstitutionDetails(user._id,user.institutionCode,userType)
+    // }
 
     // Fetch the user with selective fields after saving
     
@@ -313,109 +317,56 @@ export const reSendEmailOTP = async (req, res, next) => {
 };
 
 // Complete Profile:-
-
 export const CompleteProfile = async (req, res, next) => {
-  try {
+    try {
+      const validationResult = validateCompleteProfile(req.body);
+      if (validationResult.error) {
+        return res
+          .status(400)
+          .send({ message: validationResult.error.details[0].message });
+      }
   
-    const validationResult = validateCompleteProfile(req.body);
-    if (validationResult.error) {
-      return res.status(400).send({ message: validationResult.error.details[0].message });
-    }
-
-    const { userId, personalIdInfo, addresses } = req.body;
-
-    
-    if (addresses.length !== 3) {
-      return next(apiError.badRequest(MESSEGES.INVALID_ADDRESS, "completeProfile"));
-    }
-
-    // Fetch user by ID
-    const user = await getUserById(userId, "emailAddress userType _id");
-    if (!user) {
-      return next(apiError.notFound(MESSEGES.USER_NOT_FOUND, "completeProfile"));
-    }
-
-    // Update user profile
-    const emailVerificationToken = uuidv4();
-    const emailVerificationTokenExpiry = new Date(Date.now() + 10 * 60 * 1000); // OTP expires in 10 minutes
-
-   await updateUser(user._id, {
-      personalIdInfo,
-      addresses,
-      emailVerificationToken,
-      emailVerificationTokenExpiry,
-    });
-   
-    await sendVerifyEmail(user.emailAddress, emailVerificationToken);
-
+      const { userId, personalIdInfo, addresses } = req.body;
   
-    return res.status(201).send({
-      isSuccess: true,
-      message: MESSEGES.COMPLETE_PROFILE,
-      user,
-    });
-  } catch (error) {
-    console.error(error);
-    return next(apiError.internal(error, "CompleteProfile"));
-  }
-};
+      if (addresses.length !== 3) {
+        return next(
+          apiError.badRequest(MESSEGES.INVALID_ADDRESS, "completeProfile")
+        );
+      }
 
-
-
-// export const CompleteProfile = async (req, res, next) => {
-//   try {
-//     const validationResult = validateCompleteProfile(req.body);
-//     if (validationResult.error) {
-//       return res
-//         .status(400)
-//         .send({ message: validationResult.error.details[0].message });
-//     }
-
-//     const { userId, personalIdInfo, addresses } = req.body;
-
-//     if (addresses.length !== 3) {
-//       return next(
-//         apiError.badRequest(MESSEGES.INVALID_ADDRESS, "completeProfile")
-//       );
-//     }
-
-//     const user = await UserModel.findById(userId).select(
-//       "emailAddress userType _id"
-//     );
-//     if (!user) {
-//       return next(
-//         apiError.notFound(MESSEGES.USER_NOT_FOUND, "completeProfile")
-//       );
-//     }
-
-//     user.personalIdInfo = personalIdInfo;
-//     user.addresses = addresses;
-
-//     const emailVerificationToken = uuidv4();
-//     const emailVerificationTokenExpiry = new Date(Date.now() + 10 * 60 * 1000);
-
-//     user.emailVerificationToken = emailVerificationToken;
-//     user.emailVerificationTokenExpiry = emailVerificationTokenExpiry;
-//     await user.save();
-
-//     await sendVerifyEmail(user.emailAddress, emailVerificationToken);
-
-//     const savedUser = await UserModel.findById(user._id).select(
-//       "emailAddress userType _id"
-//     );
-
-//     return res.status(201).send({
-//       isSuccess: true,
-//       message: MESSEGES.COMPLETE_PROFILE,
-//       user: savedUser,
-//     });
-//   } catch (error) {
-//     console.error(error);
-//     return next(apiError.internal(error, "CompleteProfile"));
-//   }
-// };
-
-
+      const user = await getUserById(userId, "emailAddress userType _id");
+          if (!user) {
+            return next(apiError.notFound(MESSEGES.USER_NOT_FOUND, "completeProfile"));
+          }
+  
+  
+      user.personalIdInfo = personalIdInfo;
+      user.addresses = addresses;
+  
+      const emailVerificationToken = uuidv4();
+      const emailVerificationTokenExpiry = new Date(Date.now() + 10 * 60 * 1000);
+  
+      user.emailVerificationToken = emailVerificationToken;
+      user.emailVerificationTokenExpiry = emailVerificationTokenExpiry;
+      await user.save();
+  
+      await sendVerifyEmail(user.emailAddress, emailVerificationToken);
+  
+      const savedUser = await UserModel.findById(user._id).select(
+        "emailAddress userType _id"
+      );
+  
+      return res.status(201).send({
+        isSuccess: true,
+        message: MESSEGES.COMPLETE_PROFILE,
+        user: savedUser,
+      });
+    } catch (error) {
+      console.error(error);
+      return next(apiError.internal(error, "CompleteProfile"));
+    }
+  };
+  
 // Verify Email Token 
 
 export const verifyEmailToken = async (req, res, next) => {
@@ -580,12 +531,7 @@ export const signIn = async (req, res, next) => {
     if (validationResult?.error) {
       return next(apiError.badRequest(validationResult?.msg, "signin"));
     }
-
-    // let existingUser = await getUserByCompanyDetail(
-    //   { $or: [{ email: username }, { username }] },
-    //   "-__v",
-    //   true
-    // );
+   
     const existingUser = await getUserByConditions({ emailAddress });
 
     if (!existingUser) {
@@ -604,47 +550,25 @@ export const signIn = async (req, res, next) => {
     if (!match)
       return next(apiError.badRequest(MESSEGES.PASSWORD_INVALID, "signin"));
 
-    // existingUser = existingUser.toObject({ getters: true });
-
-    // const company = await getCompanyByConditions({
-    //   _id: new mongoose.Types.ObjectId(existingUser?.companyId),
-    // });
-
-    // if (!company?.stripeCustomerId) {
-    //   const stripeResponse = await createStripeCustomer(
-    //     existingUser?.fullName,
-    //     existingUser?.email
-    //   );
-    //   await updateCompany(company._id, {
-    //     stripeCustomerId: stripeResponse?.id,
-    //   });
-    // }
-
     const token = await generateToken({
       _id: existingUser?._id,
       email: existingUser?.emailAddress,
       role: existingUser?.role,
-
-      // username: existingUser?.firstName,
-      // email: existingUser?.emailAddress,
     });
     const refreshToken = await generateRefreshToken({
       _id: existingUser?._id,
-      email: existingUser?.emailAddress, // Ensure the email field is included
+      email: existingUser?.emailAddress, 
       role: existingUser?.role,
-      // username: existingUser?.firstName,
-      // email: existingUser?.emailAddress,
+
     });
+
+
+
+
     const savedUser = await UserModel.findById(existingUser._id).select(
       "-password -smsOTP -otpExpires -emailVerified -accountStatus -institutionCode -emailAddressOTP -emailVerificationToken"
     );
 
-    // existingUser.companyDetail = existingUser?.companyId;
-
-    // delete existingUser.companyDetail?.id;
-    // delete existingUser?.companyId;
-    // delete existingUser.password;
-    // delete existingUser?.rolesId?.id;
 
     return res.status(201).send({
       isSucess: true,
@@ -659,8 +583,74 @@ export const signIn = async (req, res, next) => {
   }
 };
 
+// Verify Refresh Token
 
-// *****************************************************END TASK HERE**************************************************************************
+export const verifyRefreshToken = async (req, res, next) => {
+
+  try {
+    const validationResult = validateResetToken(req.body);
+    if (validationResult.error)
+      return next(apiError.badRequest(validationResult?.msg, "verifyRefreshToken"));
+
+    const { refreshToken } = req.body;
+ 
+    if (!refreshToken) {
+      return next(
+        apiError.badRequest(
+          MESSEGES.AUTHORIZATION_TOKEN_NOT_FOUND,
+          "verifyRefreshToken"
+        )
+      );
+    }
+
+    const decodeRefreshToken = await verifyJwtToken(refreshToken);
+
+    if (decodeRefreshToken?.exp < Math.floor(Date.now() / 1000)) {
+      return next(
+        apiError.badRequest(
+          MESSEGES.REFRESH_TOKEN_EXPIRED,
+          "verifyRefreshToken"
+        )
+      );
+    }
+
+    const user = await getUserByConditions({
+      email: decodeRefreshToken?.emailAddress,
+    });
+
+    if (!user) {
+      return next(
+        apiError.badRequest(MESSEGES.USER_DOES_NOT_EXIST, "verifyRefreshToken")
+      );
+    }
+
+    const token = await generateToken({
+      username: user?.username,
+      email: user?.email,
+    });
+
+    return res
+      .status(201)
+      .send({
+        isSuccess: true,
+        message: MESSEGES.NEW_TOKEN_GENERATE_SUCCESS,
+        token,
+      });
+  } catch (error) {
+    console.log(error.message);
+    return next(
+      apiError.badRequest(
+        error?.message === "jwt expired"
+          ? MESSEGES.REFRESH_TOKEN_EXPIRED
+          : MESSEGES.TOKEN_NOT_VERIFIED,
+        "verifyRefreshToken"
+      )
+    );
+  }
+};
+
+// *****************************************************End***************************************
+
 
 export const resendEmailVerify = async (req, res, next) => {
   try {
@@ -901,67 +891,7 @@ export const changePassword = async (req, res, next) => {
   }
 };
 
-// export const verifyRefreshToken = async (req, res, next) => {
-//   try {
-//     const validationResult = validateResetToken(req.body);
-//     if (validationResult.error)
-//       return next(apiError.badRequest(validationResult?.msg, "changePassword"));
 
-//     const { refreshToken } = req.body;
-//     if (!refreshToken) {
-//       return next(
-//         apiError.badRequest(
-//           MESSEGES.AUTHORIZATION_TOKEN_NOT_FOUND,
-//           "verifyRefreshToken"
-//         )
-//       );
-//     }
-
-//     const decodeRefreshToken = await verifyJwtToken(refreshToken);
-
-//     if (decodeRefreshToken?.exp < Math.floor(Date.now() / 1000)) {
-//       return next(
-//         apiError.badRequest(
-//           MESSEGES.REFRESH_TOKEN_EXPIRED,
-//           "verifyRefreshToken"
-//         )
-//       );
-//     }
-
-//     const user = await getUserByConditions({
-//       email: decodeRefreshToken?.email,
-//     });
-
-//     if (!user) {
-//       return next(
-//         apiError.badRequest(MESSEGES.USER_DOES_NOT_EXIST, "verifyRefreshToken")
-//       );
-//     }
-
-//     const token = await generateToken({
-//       username: user?.username,
-//       email: user?.email,
-//     });
-
-//     return res
-//       .status(201)
-//       .send({
-//         isSuccess: true,
-//         message: MESSEGES.NEW_TOKEN_GENERATE_SUCCESS,
-//         token,
-//       });
-//   } catch (error) {
-//     console.log(error.message);
-//     return next(
-//       apiError.badRequest(
-//         error?.message === "jwt expired"
-//           ? MESSEGES.REFRESH_TOKEN_EXPIRED
-//           : MESSEGES.TOKEN_NOT_VERIFIED,
-//         "verifyRefreshToken"
-//       )
-//     );
-//   }
-// };
 
 export const createCheckoutSession = async (req, res, next) => {
   try {
@@ -988,7 +918,6 @@ export const createCheckoutSession = async (req, res, next) => {
     return next(apiError.internal(error, "createCheckoutSession"));
   }
 };
-
 export const createPortalSession = async (req, res, next) => {
   try {
     const validationResult = validatePortalSession(req.body);
@@ -1686,7 +1615,7 @@ export default {
   verifyToken,
   // resetPassword,
   changePassword,
-  // verifyRefreshToken,
+  verifyRefreshToken,
   createCheckoutSession,
   createPortalSession,
   subscriptions,

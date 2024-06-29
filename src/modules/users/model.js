@@ -203,8 +203,8 @@ const userSchema = new mongoose.Schema({
   personalIdInfo: personalIdInfoSchema,
   addresses: [addressSchema],
   documents: [documentSchema],
-  institutionDetails: { type: mongoose.Schema.Types.Mixed, default: null },
-  institutionCode: { type: String }, // Add institution code
+  // institutionDetails: { type: mongoose.Schema.Types.Mixed, default: null },
+  // institutionCode: { type: String }, // Add institution code
   
   // Different Roles for the User:-
   role: {
@@ -214,18 +214,18 @@ const userSchema = new mongoose.Schema({
   }
 });
 
-const institutionDetailSchema = new mongoose.Schema({
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-  institutionCode: { type: String, required: true, unique: true },
-  userType: {
-    type: String,
-    required: true,
-    enum: ["Institution"],
-  },
-});
+// const institutionDetailSchema = new mongoose.Schema({
+//   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+//   institutionCode: { type: String, required: true, unique: true },
+//   userType: {
+//     type: String,
+//     required: true,
+//     enum: ["Institution"],
+//   },
+// });
 
 export const UserModel = mongoose.model("User", userSchema);
-export const InstitutionDetail = mongoose.model(
-  "InstitutionDetail",
-  institutionDetailSchema
-);
+// export const InstitutionDetail = mongoose.model(
+//   "InstitutionDetail",
+//   institutionDetailSchema
+// );

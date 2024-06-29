@@ -19,6 +19,8 @@ router
   .post('/forgot-password', controller.forgotPassword)
   .post('/reset-password/:token', controller.resetPassword)//10
   .post('/signin', controller.signIn)
+  .post('/refresh-token', controller.verifyRefreshToken)
+
 
   
   // .post('/forgot-password', controller.forgotPassword)
@@ -26,7 +28,7 @@ router
   // .post('/verify-email/:token', controller.verifyEmail)
   // .post('/verify-token', isAuthorized, controller.verifyToken)
   // .post('/change-password', isAuthorized, controller.changePassword)
-  //  .post('/refresh-token', controller.verifyRefreshToken)
+
 
    
   // .post('/create-checkout-session', isAuthorized, controller.createCheckoutSession)

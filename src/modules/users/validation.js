@@ -4,7 +4,7 @@ const mongooseObjectIdLength = 24;
 // *************************************************Validate UserSchema**************************************************-----------
 export const validateUserInputs = (data) => {
 const userSchema = Joi.object({
-  firstName: Joi.string().messages({
+  firstName: Joi.string().required().messages({
     'any.required': 'First name is required. Please provide your first name.'
   }),
   lastName: Joi.string().required().messages({
@@ -214,7 +214,7 @@ export const validateSMSResend = (data) => {
       msg: result?.error?.details[0]?.message,
     }
   }
-// validateResetToken Used For Forgot Password:-
+// validateResetPass Used For Forgot Password:-
 export const validateResetPass = (data) => {
   const Schema = Joi.object({
            
@@ -242,6 +242,17 @@ export const validateSignInInputs = (data) => {
     msg: result?.error?.details[0]?.message,
   }
 
+}
+export const validateResetToken = (data) => {
+  const Schema = Joi.object({
+    refreshToken: Joi.string().required(),
+  })
+
+  const result = Schema.validate(data)
+  return {
+    error: result?.error,
+    msg: result?.error?.details[0]?.message,
+  }
 }
 // .............................******************************************************************...................................
 
@@ -339,17 +350,7 @@ export const validateChangePassword = (data) => {
     msg: result?.error?.details[0]?.message,
   }
 }
-// export const validateResetToken = (data) => {
-//   const Schema = Joi.object({
-//     refreshToken: Joi.string().required(),
-//   })
 
-//   const result = Schema.validate(data)
-//   return {
-//     error: result?.error,
-//     msg: result?.error?.details[0]?.message,
-//   }
-// }
 export const validateCheckoutSession = (data) => {
   const Schema = Joi.object({
     lookupKey: Joi.string().required(),

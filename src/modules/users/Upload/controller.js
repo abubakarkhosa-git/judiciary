@@ -81,11 +81,7 @@ import {
         apiError.notFound(MESSEGES.DOCUMENT_NOT_FOUND, "getDocuments")
       );
     } 
-    if(document.isDisable){
-      return next(
-        apiError.notFound("Already Disable", "getDocuments")
-      );
-    }
+   
     return res.status(200).send({
       isSuccess: true,
       message: MESSEGES.DOCUMENT_DELETED,

@@ -7,11 +7,15 @@ import { compressionMiddleware } from './middleware/index.js';
 import routes from './routes/index.js';
 import { apiError, apiErrorHandler } from './utils/index.js';
 
+
+
 const app = express();
 const port = process.env.PORT || 4000;
 
 dotenv.config();
+
 app.use(express.json());
+
 app.use(compressionMiddleware())
 app.use(cors());
 routes(app)
