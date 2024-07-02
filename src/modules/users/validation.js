@@ -14,7 +14,7 @@ const userSchema = Joi.object({
     'string.email': 'Email must be a valid email address.',
     'any.required': 'Email is required. Please provide your Email.'
   }),
-  gender: Joi.string().valid('Male', 'Female', 'Non-Binary', 'Other').required().messages({
+  gender: Joi.string().valid('Male', 'Female','Other').required().messages({
     'any.required': 'Gender is required. Please select your gender.'
   }),
   mobilePhone: Joi.number().required().integer().min(10000000).max(99999999999999999999).messages({
@@ -24,16 +24,21 @@ const userSchema = Joi.object({
     'number.min': 'Mobile phone number must be at least 8 digits long.',
     'number.max': 'Mobile phone number cannot be longer than 20 digits.'
   }),
-  birthDate: Joi.string().required().messages({
-    'any.required': 'Birth date is required. Please provide your birth date.'
-  }),
+  birthDate: Joi.date()
+    .max('now') // Ensure birth date is not in the future
+    .required()
+    .messages({
+      'date.base': 'Birth date must be a valid date.',
+      'date.max': 'Birth date cannot be in the future.',
+      'any.required': 'Birth date is required. Please provide your birth date.'
+    }),
   password: Joi.string().required().min(8).max(30).pattern(new RegExp('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\W).*$'))
     .messages({
       'string.pattern.base': 'Password must contain at least one uppercase letter, one lowercase letter, and one special character.'
     }),
-  confirmPassword: Joi.string().required().valid(Joi.ref('password')).messages({
-    'any.only': 'Passwords do not match.'
-  }),
+    confirmPassword:  Joi.string().min(8).max(30).required()
+    .valid(Joi.ref('password'))
+    .messages({ 'any.only': MESSEGES.PASSWORD_MISMATCH }),
 
   userType: Joi.string().valid('Individual', 'Institution').required().messages({
     'any.required': 'User type is required. Please select your user type.',
@@ -176,7 +181,7 @@ export const validateEmailOTP = (data) => {
 export const validateResendEmailOTP = (data) => {
 
   const schema = Joi.object({
-     emailAddress: Joi.string().required()
+     emailAddress: Joi.string().email().required()
       .messages({
         'any.required': 'Email Address OTP is required',
         'string.empty': 'Email Address OTP cannot be empty',
@@ -216,11 +221,11 @@ export const validateSMSResend = (data) => {
   }
 // validateResetPass Used For Forgot Password:-
 export const validateResetPass = (data) => {
-  const Schema = Joi.object({
-           
+  const Schema = Joi.object({           
     newPassword: Joi.string().min(8).max(30).required(),   
-    confirmPassword: Joi.string().min(8).max(30).required(),   
-
+    confirmPassword:  Joi.string().min(8).max(30).required()
+    .valid(Joi.ref('newPassword'))
+    .messages({ 'any.only': MESSEGES.PASSWORD_MISMATCH })   
   });
 
   const result = Schema.validate(data);
@@ -231,17 +236,17 @@ export const validateResetPass = (data) => {
 };
 export const validateSignInInputs = (data) => {
   const Schema = Joi.object({
-    emailAddress: Joi.string().required(),
-    password: Joi.string(),
+    username: Joi.alternatives().try(
+      Joi.string().email({ tlds: { allow: false } }),
+      Joi.string().pattern(/^\d{10}$/)
+    ).required(),
+    password:  Joi.string().min(8).max(30).required(),
   });
-
-
   const result = Schema.validate(data)
   return {
     error: result?.error,
     msg: result?.error?.details[0]?.message,
   }
-
 }
 export const validateResetToken = (data) => {
   const Schema = Joi.object({

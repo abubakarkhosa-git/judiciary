@@ -1,20 +1,25 @@
-import { Router } from 'express'
-import controller from './controller.js'
-import { isAuthorized } from '../../../middleware/index.js'
+import { Router } from "express";
+import controller from "./controller.js";
+import { isAuthorized } from "../../../middleware/index.js";
+import {
+  fileUpload,
+  handleFileUploadErrors,
+} from "../../../middleware/uploadFileMiddleware.js";
 
-const router = Router()
-router.use(isAuthorized)
+const router = Router();
+
 router
-.post('/submit-section', controller.submitFormSection)
-.get('/view/:id',controller.viewForm)
-.get('/dashboard', controller.userDashboard)
-.patch("/deleteForm/:id", controller.deleteForm)
 
-export default router
+  .post("/form", isAuthorized, controller.addFormTypeAndRegistry)
+  .put(
+    "/form",
+    isAuthorized,
+    fileUpload,
+    handleFileUploadErrors,
+    controller.updateFormSection
+  )
+  .get("/view/:id", isAuthorized, controller.viewForm)
+  .get("/analytics", isAuthorized, controller.userDashboard)
+  .patch("/deleteForm/:id", isAuthorized, controller.deleteForm);
 
-
-
-
-
-
-
+export default router;
