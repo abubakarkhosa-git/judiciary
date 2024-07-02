@@ -141,11 +141,11 @@ export const viewForm = async (req, res, next) => {
       );
     }
 
-    if (form?.user !== req.userId) {
-      return next(apiError.forbidden(MESSEGES.NOT_OWNER, "deleteForm"));
+    
+
+    if (form.user.toString() !== req.userId.toString()) {
+      return next(apiError.forbidden(MESSEGES.NOT_OWNER, "viewForm"));
     }
-    console.log(form.user);
-    console.log(req.userId);
 
     if (!form) {
       return next(apiError.notFound(MESSEGES.FORM_NOT_FOUND, "viewForm"));
@@ -195,15 +195,10 @@ export const deleteForm = async (req, res, next) => {
       return next(apiError.notFound(MESSEGES.FORM_NOT_FOUND, "deleteForm"));
     }
 
-  
-    console.log(form.user);
 
-    console.log(req.userId);
-
-
-    // if (form.user !== req.userId) {
-    //   return next(apiError.forbidden(MESSEGES.NOT_OWNER, "deleteForm"));
-    // }
+  if (form.user.toString() !== req.userId.toString()) {
+      return next(apiError.forbidden(MESSEGES.NOT_OWNER, "viewForm"));
+    }
 
     res.status(200).json({ message: MESSEGES.FORM_DELETED });
   } catch (error) {
