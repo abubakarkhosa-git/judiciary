@@ -3,9 +3,8 @@ import { apiError } from "../../utils/index.js";
 import { MESSEGES } from "../../constants/index.js";
 import bcrypt from "bcrypt";
 
-export const getUserById = async (userId, fields = "") => {
-  return await UserModel.findById(userId).select(fields);
-};
+
+
 // Update user data
 export const updateUser = async (userId, updateData) => {
   return await UserModel.findByIdAndUpdate(userId, updateData, { new: true });
@@ -13,6 +12,12 @@ export const updateUser = async (userId, updateData) => {
 export const getUserByConditions = async (condition, removeFields = "") => {
   return await UserModel.findOne({ ...condition }).select(removeFields); // .populate(populateBy)
 };
+
+
+export const getUserById = async (userId, fields = "") => {
+  return await UserModel.findById(userId).select(fields);
+};
+
 // Fetch user by reset password token
 export const getUserByResetToken = async (token) => {
   return await UserModel.findOne({

@@ -14,7 +14,7 @@ export const generateEmailVerificationTemplate = (token) => {
             <tbody>
                 <tr>
                     <td align="center" style="padding:16px">
-                        <h1 style="border-style:none" class="CToWUd" data-bit="iit">Bahamas Judiciary</h1>
+                    <img src="https://driver-api-backend.s3.amazonaws.com/66c5b942156652a6796494ff/6d6922c6-4e26-4976-a978-c960eeb9155b.jpeg" alt="BAHAMAS JUDICARY" width="100" style="border-style:none" class="CToWUd" data-bit="iit">
                         <h2 style="margin-top:8px!important;margin-bottom:0;font-size:24px;font-weight:400!important;line-height:1.25!important;">Verify your account</h2>
                     </td>
                 </tr>
@@ -75,7 +75,7 @@ export const generateOTPVerificationTemplate = (otp) => {
             <tbody>
                 <tr>
                     <td align="center" style="padding:16px">
-                      <h1 style="border-style:none" class="CToWUd" data-bit="iit">Bahamas Judiciary</h1>
+                    <img src="https://driver-api-backend.s3.amazonaws.com/66c5b942156652a6796494ff/6d6922c6-4e26-4976-a978-c960eeb9155b.jpeg" alt="BAHAMAS JUDICARY" width="100" style="border-style:none" class="CToWUd" data-bit="iit">
                         <h2 style="margin-top:8px!important;margin-bottom:0;font-size:16px;font-weight:400!important;line-height:1.25!important;">Verify your account</h2>
                     </t
                 </tr>
@@ -136,7 +136,7 @@ export const generateForgotEmailTemplate = (resetToken) => {
             <tbody>
                 <tr>
                     <td align="center" style="padding:16px">
-                        <h1 style="border-style:none" class="CToWUd" data-bit="iit">Bahamas Judiciary</h1>
+                    <img src="https://driver-api-backend.s3.amazonaws.com/66c5b942156652a6796494ff/6d6922c6-4e26-4976-a978-c960eeb9155b.jpeg" alt="BAHAMAS JUDICARY" width="100" style="border-style:none" class="CToWUd" data-bit="iit">
                         <h2 style="margin-top:8px!important;margin-bottom:0;font-size:16px;font-weight:400!important;line-height:1.25!important;">Reset your password</h2>
                     </td>
                 </tr>
@@ -197,7 +197,7 @@ export const generateTeamEmailTemplate = (token) => {
             <tbody>
                 <tr>
                     <td align="center" style="padding:16px">
-                       <h1 style="border-style:none" class="CToWUd" data-bit="iit">Bahamas Judiciary</h1>
+                    <img src="https://driver-api-backend.s3.amazonaws.com/66c5b942156652a6796494ff/6d6922c6-4e26-4976-a978-c960eeb9155b.jpeg" alt="BAHAMAS JUDICARY" width="100" style="border-style:none" class="CToWUd" data-bit="iit">
                         <h2 style="margin-top:8px!important;margin-bottom:0;font-size:16px;font-weight:400!important;line-height:1.25!important;">Accept your invitaiton!</h2>
                     </td>
                 </tr>

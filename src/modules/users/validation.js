@@ -236,18 +236,17 @@ export const validateResetPass = (data) => {
 };
 export const validateSignInInputs = (data) => {
   const Schema = Joi.object({
-    username: Joi.alternatives().try(
-      Joi.string().email({ tlds: { allow: false } }),
-      Joi.string().pattern(/^\d{10}$/)
-    ).required(),
-    password:  Joi.string().min(8).max(30).required(),
+    emailAddress: Joi.string().email().required(),  
+    password: Joi.string().min(8).max(30).required(),  
   });
-  const result = Schema.validate(data)
+
+  const result = Schema.validate(data);
+
   return {
     error: result?.error,
     msg: result?.error?.details[0]?.message,
-  }
-}
+  };
+};
 export const validateResetToken = (data) => {
   const Schema = Joi.object({
     refreshToken: Joi.string().required(),
@@ -283,7 +282,7 @@ export const validateSignUpInputs = (data) => {
 }
 export const validateForgotPassword = (data) => {
   const Schema = Joi.object({
-    username: Joi.string().required(),
+    emailAddress: Joi.string().required(),
   });
 
   const result = Schema.validate(data)

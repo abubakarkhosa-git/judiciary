@@ -13,9 +13,7 @@ const app = express();
 const port = process.env.PORT || 4000;
 
 dotenv.config();
-
 app.use(express.json());
-
 app.use(compressionMiddleware())
 app.use(cors());
 routes(app)

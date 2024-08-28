@@ -1,76 +1,73 @@
-import { nanoid } from "nanoid";
-import mongoose from "mongoose";
 import bcrypt from "bcrypt";
+import mongoose from "mongoose";
+import { nanoid } from "nanoid";
 import {
-  validateSignInInputs,
-  validateResetPassword,
   validateChangePassword,
+  validateCheckoutSession,
+  validateCompanyUserStatus,
+  validateCompleteProfile,
+  validateCreateOrder,
+  validateDeleteCompanyUser,
+  validateDeleteUserRole,
+  validateEmail,
+  validateEmailOTP,
+  validateEmailResend,
+  validateEmailVerificationResend,
+  validatePortalSession,
+  validateResendEmailOTP,
+  validateResendEmailVerify,
   validateResetPass,
   validateResetToken,
-  validateCheckoutSession,
-  validatePortalSession,
-  validateResendEmailVerify,
-  validateCreateOrder,
+  validateSMSResend,
+  validateSignInInputs,
+  validateSmsOTP,
+  validateStripeCustomerUpdate,
   validateSubscription,
   validateTeamSignUp,
   validateUpdateUserRole,
-  validateDeleteUserRole,
-  validateCompanyUserStatus,
-  validateDeleteCompanyUser,
-  validateEmailVerificationResend,
-  validateEmailResend,
-  validateStripeCustomerUpdate,
-  validateUserInputs,
-  validateResendEmailOTP,
-  validateSMSResend,
-  validateCompleteProfile,
-  validateSmsOTP,
-  validateEmailOTP,
-  validateEmail,
+  validateUserInputs
 } from "./validation.js";
 
 import {
-  createUser,
-  getUserByConditions,
-  updateUser,
-  getAllUsersByConditionsByRole,
   countUsersByCondition,
-  updateUserByCondition,
+  createUser,
   deleteUserById,
+  getAllUsersByConditionsByRole,
+  getUserByConditions,
   getUserById,
   getUserByResetToken,
-  updatePassword,
-  updatesUser,
+  updateUser,
+  updateUserByCondition,
+  updatesUser
 } from "./services.js";
 
+import { config } from "../../config/index.js";
+import { MESSEGES } from "../../constants/index.js";
 import {
   apiError,
-  generateToken,
   generateRefreshToken,
+  generateToken,
   generateUniqueUsername,
-  verifyJwtToken,
-  generateEmailVerificationToken,
-  portalSession,
   getStripeOrderDetails,
+  portalSession,
+  verifyJwtToken
 } from "../../utils/index.js";
-import { MESSEGES } from "../../constants/index.js";
-import { config } from "../../config/index.js";
 
 import {
-  createCompany,
-  updateCompany,
-  getCompanyByConditions,
-} from "./companies/service.js";
-import {
-  sendVerificationEmail,
   checkoutSession,
+  sendVerificationEmail,
   stirpeCustomerUpdate,
 } from "../../utils/index.js";
 import {
-  getSubscriptionByConditions,
-  createSubscription,
-} from "./subscription/service.js";
+  createCompany,
+  getCompanyByConditions,
+  updateCompany,
+} from "./companies/service.js";
 import { getRolesByConditions } from "./roles-permissions/service.js";
+import {
+  createSubscription,
+  getSubscriptionByConditions,
+} from "./subscription/service.js";
 
 import { v4 as uuidv4 } from "uuid";
 import {
@@ -306,22 +303,24 @@ export const CompleteProfile = async (req, res, next) => {
         .status(400)
         .send({ message: validationResult.error.details[0].message });
     }
+   
 
     const { userId, personalIdInfo, addresses } = req.body;
+   
 
     if (addresses.length !== 3) {
       return next(
         apiError.badRequest(MESSEGES.INVALID_ADDRESS, "completeProfile")
       );
     }
-
     const user = await getUserById(userId, "emailAddress userType _id");
+    // return res.send(userId)
     if (!user) {
       return next(
         apiError.notFound(MESSEGES.USER_NOT_FOUND, "completeProfile")
       );
     }
-
+    
     const emailVerificationToken = uuidv4();
     const emailVerificationTokenExpiry = new Date(Date.now() + 10 * 60 * 1000);
 
@@ -504,7 +503,7 @@ export const resetPassword = async (req, res, next) => {
 
 export const signIn = async (req, res, next) => {
   try {
-    let { username: emailAddress, password } = req.body;
+    let { emailAddress, password } = req.body;
 
     const validationResult = validateSignInInputs(req.body);
 
