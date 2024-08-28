@@ -1,9 +1,7 @@
 import { MESSEGES } from "../../constants/index.js";
 import { apiError } from "../../utils/apiErrorHandler.js";
-import Form from "../users/form/model.js";
 import { countForms, findAllForms, findFormById } from "./services.js";
 import { validateFeedback, validateUpdateFormStatus } from "./validation.js";
-
 
 export const addFeedback = async (req, res, next) => {
   try {
@@ -25,11 +23,11 @@ export const addFeedback = async (req, res, next) => {
         apiError.notFound(MESSEGES.INVALID_FORM_SECTION, "Add-FeedBack")
       );
     }
-    // Check if form is disabled
+
     if (form.isDisable) {
       return next(apiError.notFound(MESSEGES.FORM_DELETED, "Add-FeedBack"));
     }
-    // Set new feedback
+
     form[section].feedback = feedback;
 
     await form.save();
@@ -52,12 +50,12 @@ export const getFormRequests = async (req, res, next) => {
       );
     }
     const generateFormNumber = (form) => {
-      const createdAt = new Date(form.createdAt);  // Convert to Date object
-      const year = createdAt.getFullYear();  // Extract the year
-      const sequenceNumber = form._id.toString().slice(-4);  // Use the last 4 digits of the _id as a sequence number
+      const createdAt = new Date(form.createdAt);
+      const year = createdAt.getFullYear();
+      const sequenceNumber = form._id.toString().slice(-4);
       return `${year}/CLE/GEN/${sequenceNumber}`;
     };
-    // Prepare the response by mapping over the fetched forms
+
     const response = forms.map((form) => ({
       formNo: generateFormNumber(form),
       formTitle: form.probateRegistry,
@@ -93,7 +91,7 @@ export const updateFormStatus = async (req, res, next) => {
         apiError.notFound(MESSEGES.FORM_NOT_FOUND, "updateFormStatus")
       );
     }
-    if (!["Unknown", "Approved", "Rejected"].includes(status)) {
+    if (!["Draft", "Approved", "Rejected"].includes(status)) {
       return next(
         apiError.notFound(MESSEGES.INVALID_STATUS, "updateFormStatus")
       );
@@ -117,12 +115,9 @@ export const updateFormStatus = async (req, res, next) => {
 
 export const adminDashboard = async (req, res, next) => {
   try {
-
-
     const totalForms = await countForms({ isDisable: false });
     const approvedForms = await countForms({ formStatus: "Approved" });
-    // const totalForms = await Form.countDocuments({ isDisable: false });
-    // const approvedForms = await Form.countDocuments({ formStatus: "Approved" });
+
     const Approvepercentage = (approvedForms / totalForms) * 100 || 0;
 
     const pendingForms = totalForms - approvedForms;

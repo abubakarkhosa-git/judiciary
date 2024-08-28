@@ -133,18 +133,21 @@ const formSchema = new mongoose.Schema({
     feedback: feedbackSchema,
   },
 
-  uploadDoc: {
-    uploadDoc: { type: String },
-    feedback: feedbackSchema,
-  },
+  uploadDoc: [
+    {
+      upload: { type: String },
+      feedback: feedbackSchema,
+    },
+  ],
+
   isDisable: {
     type: Boolean,
     default: false,
   },
   formStatus: {
     type: String,
-    enum: ["Unknown", "Approved", "Rejected"],
-    default: "Unknown",
+    enum: ["Draft", "Approved", "Rejected"],
+    default: "Draft",
   },
   createdAt: {
     type: Date,
@@ -152,7 +155,7 @@ const formSchema = new mongoose.Schema({
   },
   user: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "User", // Assuming 'User' is your user model
+    ref: "User", // Reference to your User model if applicable
     required: true,
   },
 });

@@ -1,8 +1,13 @@
-import Joi from 'joi';
+import Joi from "joi";
 
 const feedbackSchema = Joi.object({
-    formId: Joi.string().required().length(24).pattern(/^[0-9a-fA-F]{24}$/),
-  section: Joi.string().valid('uploadDoc', 'oathOfExecutor', 'affidavitOfAttesting', 'petition').required(),
+  formId: Joi.string()
+    .required()
+    .length(24)
+    .pattern(/^[0-9a-fA-F]{24}$/),
+  section: Joi.string()
+    .valid("uploadDoc", "oathOfExecutor", "affidavitOfAttesting", "petition")
+    .required(),
   feedback: Joi.object({
     title: Joi.string().required(),
     description: Joi.string().required(),
@@ -10,7 +15,7 @@ const feedbackSchema = Joi.object({
 });
 const updateFormStatusSchema = Joi.object({
   formId: Joi.string().required(),
-  status: Joi.string().valid('Unknown', 'Approved', 'Rejected').required(),
+  status: Joi.string().valid("Draft", "Approved", "Rejected").required(),
 });
 export const validateFeedback = (data) => {
   const result = feedbackSchema.validate(data, { abortEarly: false });
@@ -28,5 +33,3 @@ export const validateUpdateFormStatus = (data) => {
     msg: result.error ? result.error.details[0].message : null,
   };
 };
-
-

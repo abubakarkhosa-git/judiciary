@@ -1,18 +1,13 @@
 import express from 'express';
-import {
-    createPaymentHistory,
-    createPaymentMethod,
-    getPaymentHistory,
-    getPaymentMethod
-} from '../controller/paymentController.js';
+import controller from './controller.js';
 
 const router = express.Router();
 
 router
-    .post('/paymentMethods', createPaymentMethod)
-    .get('/paymentMethods/:id', getPaymentMethod)
-    .post('/paymentHistories', createPaymentHistory)
-    .get('/paymentHistories/:id', getPaymentHistory);
+    .post('/paymentMethods', controller.createPaymentsMethod)
+    .get('/paymentMethods/:id', controller.getPaymentsMethod)
+    .post('/paymentHistories', controller.createPaymentsHistory)
+    .get('/paymentHistories/:id', controller.getPaymentsHistory);
 
 export default router;
 

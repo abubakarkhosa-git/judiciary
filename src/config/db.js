@@ -10,18 +10,33 @@ async function connect() {
             url = process.env.mongoConnectivityString;
         }
 
-        await mongoose.connect(url, 
-        //     {
-        //     useNewUrlParser: true,
-        //     useUnifiedTopology: true
-        // }
-    );
+        await mongoose.connect(url, {
+            // useNewUrlParser: true,
+            // useUnifiedTopology: true
+        });
 
         console.log('Connected to MongoDB');
     } catch (error) {
         console.error('Error connecting to MongoDB:', error.message);
-        process.exit(1); // Exit the process if unable to connect to MongoDB
+        process.exit(1); 
     }
 }
 
 export default connect
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

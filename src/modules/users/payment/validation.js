@@ -9,7 +9,7 @@ export const addressSchema = Joi.object({
 
 export const paymentMethodSchema = Joi.object({
   firstName: Joi.string().required(),
-  lastName: Joi.string().required(),
+  lastName: Joi.string().required(), 
   cardNumber: Joi.string().pattern(/^\d{4} \d{4} \d{4} \d{4}$/).required(), 
   cvc: Joi.number().integer().min(100).max(9999).required(),
   expiryMonth: Joi.number().integer().min(1).max(12).required(),

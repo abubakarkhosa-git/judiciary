@@ -5,14 +5,59 @@ import {
   findFormById,
   countUserForms,
   disableFormById,
+  findFormsById,
 } from "./services.js";
+
 import { validateForm } from "./validation.js";
 import { MESSEGES } from "../../../constants/index.js";
 import { apiError } from "../../../utils/apiErrorHandler.js";
 
-export const submitFormSection = async (req, res, next) => {
+export const addFormTypeAndRegistry = async (req, res, next) => {
   try {
-    const { formId, section, data } = req.body;
+    const { data } = req.body;
+
+    const { error, value } = validateForm("formTypeAndRegistry", data);
+    if (error) {
+      return res
+        .status(400)
+        .json({ error: error.details.map((err) => err.message) });
+    }
+
+    const form = await createForm({
+      formType: value.formType,
+      probateRegistry: value.probateRegistry,
+      user: req?.userId,
+      formStatus: req.userRole === "admin" ? "Approved" : "Draft", // Check the user role
+    });
+
+    return res.status(200).json({
+      message: MESSEGES.ADD_INITIAL_FORM,
+      formId: { _id: form._id },
+    });
+  } catch (error) {
+    console.error(error);
+    return next(apiError.internal(error, "addFormTypeAndRegistry"));
+  }
+};
+
+export const updateFormSection = async (req, res, next) => {
+  try {
+    const { formId, section } = req.body;
+
+    if (!req.body.data) {
+      return next(
+        apiError.badRequest(MESSEGES.FORM_DATA_REQUIRED, "Update Form Section")
+      );
+    }
+
+    let data;
+    try {
+      data = JSON.parse(req.body.data);
+    } catch (err) {
+      return next(
+        apiError.badRequest(MESSEGES.INVALID_FORM_DATA, "Update Form Section")
+      );
+    }
 
     const { error, value } = validateForm(section, data);
     if (error) {
@@ -21,37 +66,17 @@ export const submitFormSection = async (req, res, next) => {
         .json({ error: error.details.map((err) => err.message) });
     }
 
-    if (section === "formTypeAndRegistry") {
-      const { error: typeRegError, value: typeRegValue } = validateForm(
-        "formTypeAndRegistry",
-        data
-      );
-
-      if (typeRegError) {
-        return res
-          .status(400)
-          .json({ error: typeRegError.details.map((err) => err.message) });
-      }
-
-      const form = await createForm({
-        formType: typeRegValue.formType,
-        probateRegistry: typeRegValue.probateRegistry,
-        user: req.userId,
-      });
-
-      return res.status(200).json({
-        message: "FormType and Probate Registry saved successfully",
-        formId: { _id: form._id },
-      });
-    }
-
     if (!formId || !mongoose.Types.ObjectId.isValid(formId)) {
-      return next(apiError.badRequest(MESSEGES.INVALID_FORMID, "Add Form"));
+      return next(
+        apiError.badRequest(MESSEGES.INVALID_FORMID, "Update Form Section")
+      );
     }
 
     const form = await findFormById(formId);
     if (!form) {
-      return next(apiError.badRequest(MESSEGES.FORM_NOT_FOUND, "Add Form"));
+      return next(
+        apiError.badRequest(MESSEGES.FORM_NOT_FOUND, "Update Form Section")
+      );
     }
 
     switch (section) {
@@ -65,10 +90,28 @@ export const submitFormSection = async (req, res, next) => {
         form.affidavitOfAttesting = value.affidavitOfAttesting;
         break;
       case "uploadDoc":
-        form.uploadDoc = value;
+        if (req.files && req.files.length > 0) {
+          const uploadedFiles = req.files.map((file) => ({
+            uploadDoc: file.path,
+          }));
+          form.uploadDoc = [...form.uploadDoc, ...uploadedFiles];
+        } else {
+          return next(
+            apiError.badRequest(MESSEGES.NO_FILEUPLOAD, "Update Form Section")
+          );
+        }
         break;
       default:
-        return res.status(400).json({ error: "Invalid form section" });
+        return next(
+          apiError.badRequest(
+            MESSEGES.INVALID_FORM_SECTION,
+            "Update Form Section"
+          )
+        );
+    }
+
+    if (req.userRole === "admin") {
+      form.formStatus = "Approved";
     }
 
     const updatedForm = await updateForm(formId, form);
@@ -78,7 +121,7 @@ export const submitFormSection = async (req, res, next) => {
     });
   } catch (error) {
     console.error(error);
-    return next(apiError.internal(error, "submitFormSection"));
+    return next(apiError.internal(error, "updateFormSection"));
   }
 };
 
@@ -90,7 +133,20 @@ export const viewForm = async (req, res, next) => {
       return next(apiError.badRequest(MESSEGES.INVALID_FORMID, "viewForm"));
     }
 
-    const form = await findFormById(formId).select("-user").lean();
+    const form = await findFormsById(formId);
+
+    if (!form) {
+      return next(
+        apiError.badRequest(MESSEGES.FORM_NOT_FOUND, "Update Form Section")
+      );
+    }
+
+    
+
+    if (form.user.toString() !== req.userId.toString()) {
+      return next(apiError.forbidden(MESSEGES.NOT_OWNER, "viewForm"));
+    }
+
     if (!form) {
       return next(apiError.notFound(MESSEGES.FORM_NOT_FOUND, "viewForm"));
     }
@@ -132,12 +188,19 @@ export const deleteForm = async (req, res, next) => {
       return next(apiError.badRequest(MESSEGES.INVALID_FORMID, "deleteForm"));
     }
 
-    const form = await disableFormById(id);
+    const form = await disableFormById(id,next);
+
+  
     if (!form) {
       return next(apiError.notFound(MESSEGES.FORM_NOT_FOUND, "deleteForm"));
     }
 
-    res.status(200).json({ message: "Form deleted successfully" });
+
+  if (form.user.toString() !== req.userId.toString()) {
+      return next(apiError.forbidden(MESSEGES.NOT_OWNER, "viewForm"));
+    }
+
+    res.status(200).json({ message: MESSEGES.FORM_DELETED });
   } catch (error) {
     console.error(error);
     return next(apiError.internal(error, "deleteForm"));
@@ -145,7 +208,8 @@ export const deleteForm = async (req, res, next) => {
 };
 
 export default {
-  submitFormSection,
+  addFormTypeAndRegistry,
+  updateFormSection,
   viewForm,
   userDashboard,
   deleteForm,
