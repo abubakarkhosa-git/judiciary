@@ -17,11 +17,11 @@ const MIME_TYPE_MAP = {
 };
 
 export const fileUpload = multer({
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: 100 * 1024 * 1024 },
   storage: multer.diskStorage({
     destination: (req, file, cb) => {
       console.log("Saving file to uploads/ directory");
-      cb(null, path.join(__dirname, "../../uploads"));
+      cb(null, path.join(__dirname, "../../uploads"))
     },
     filename: (req, file, cb) => {
       const ext = MIME_TYPE_MAP[file.mimetype];

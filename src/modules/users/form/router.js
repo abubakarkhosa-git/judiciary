@@ -20,6 +20,6 @@ router
   )
   .get("/view/:id", isAuthorized, controller.viewForm)
   .get("/analytics", isAuthorized, controller.userDashboard)
-  .patch("/deleteForm/:id", isAuthorized, controller.deleteForm);
+  .delete("/deleteForm/:id", isAuthorized, controller.deleteForm);
 
 export default router;

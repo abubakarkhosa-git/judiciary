@@ -23,7 +23,7 @@ router
   // Resend
   .post("/resend-email-otp", controller.reSendEmailOTP)
   .post("/resend-sms-otp", controller.reSendSmsOTP)
-  .post("/resend-email-verification", controller.resendEmailVerification);
+  .get("verify-resend-email/:token", controller.resendEmailVerification);
 
 // .post('/forgot-password', controller.forgotPassword)
 // .post('/verify-reset-token/:token', controller.verifyResetToken)

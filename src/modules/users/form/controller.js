@@ -15,14 +15,13 @@ import { apiError } from "../../../utils/apiErrorHandler.js";
 export const addFormTypeAndRegistry = async (req, res, next) => {
   try {
     const { data } = req.body;
-
     const { error, value } = validateForm("formTypeAndRegistry", data);
     if (error) {
       return res
         .status(400)
         .json({ error: error.details.map((err) => err.message) });
     }
-
+   
     const form = await createForm({
       formType: value.formType,
       probateRegistry: value.probateRegistry,
