@@ -1,16 +1,18 @@
 import mongoose from "mongoose";
 import {
-  createForm,
-  updateForm,
-  findFormById,
   countUserForms,
+  createForm,
   disableFormById,
+  findFormById,
   findFormsById,
+  updateForm,
 } from "./services.js";
 
-import { validateForm } from "./validation.js";
+import pkg from "body-parser";
 import { MESSEGES } from "../../../constants/index.js";
 import { apiError } from "../../../utils/apiErrorHandler.js";
+import { validateForm } from "./validation.js";
+const { json }=pkg
 
 export const addFormTypeAndRegistry = async (req, res, next) => {
   try {
@@ -41,23 +43,16 @@ export const addFormTypeAndRegistry = async (req, res, next) => {
 
 export const updateFormSection = async (req, res, next) => {
   try {
-    const { formId, section } = req.body;
+    const { formId, section, data } = req.body;
 
-    if (!req.body.data) {
-      return next(
-        apiError.badRequest(MESSEGES.FORM_DATA_REQUIRED, "Update Form Section")
-      );
-    }
-
-    let data;
-    try {
-      data = JSON.parse(req.body.data);
-    } catch (err) {
+    // Ensure data is an object
+    if (typeof data !== 'object' || data === null) {
       return next(
         apiError.badRequest(MESSEGES.INVALID_FORM_DATA, "Update Form Section")
       );
     }
 
+    // Validate the form section and data
     const { error, value } = validateForm(section, data);
     if (error) {
       return res
@@ -65,12 +60,14 @@ export const updateFormSection = async (req, res, next) => {
         .json({ error: error.details.map((err) => err.message) });
     }
 
+    // Validate formId
     if (!formId || !mongoose.Types.ObjectId.isValid(formId)) {
       return next(
         apiError.badRequest(MESSEGES.INVALID_FORMID, "Update Form Section")
       );
     }
 
+    // Find the form by ID
     const form = await findFormById(formId);
     if (!form) {
       return next(
@@ -78,6 +75,7 @@ export const updateFormSection = async (req, res, next) => {
       );
     }
 
+    // Update the appropriate section of the form
     switch (section) {
       case "petition":
         form.petition = value;
@@ -89,9 +87,9 @@ export const updateFormSection = async (req, res, next) => {
         form.affidavitOfAttesting = value.affidavitOfAttesting;
         break;
       case "uploadDoc":
-        if (req.files && req.files.length > 0) {
-          const uploadedFiles = req.files.map((file) => ({
-            uploadDoc: file.path,
+        if (data.uploadDoc.length ) {
+          const uploadedFiles = data.uploadDoc.map((file) => ({
+            uploadDoc: file,
           }));
           form.uploadDoc = [...form.uploadDoc, ...uploadedFiles];
         } else {
@@ -109,10 +107,12 @@ export const updateFormSection = async (req, res, next) => {
         );
     }
 
+    // If the user role is admin, approve the form
     if (req.userRole === "admin") {
       form.formStatus = "Approved";
     }
 
+    // Save the updated form
     const updatedForm = await updateForm(formId, form);
     return res.status(200).json({
       message: `Successfully saved ${section} data`,

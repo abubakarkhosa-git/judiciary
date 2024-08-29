@@ -106,7 +106,7 @@ export const affidavitOfAttestingSchema = Joi.object({
 
 
 export const uploadDocSchema = Joi.object({
-  uploadDoc: Joi.array().items(Joi.string().required()).required(),
+  uploadDoc: Joi.array().items(Joi.string()),
   feedback: feedbackSchema,
 });
 
@@ -137,4 +137,5 @@ export const validateForm = (section, data) => {
   }
 
   return schema.validate(data);
+  
 };
